@@ -1,0 +1,4044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HAC · Financial Cockpit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,200;0,300;0,400;0,500;0,600;0,700;1,300;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+  /* ============ CORE TOKENS ============ */
+  :root {
+    --hac-red: #ed1c24;
+    --hac-red-dark: #b5121f;
+    --hac-red-soft: #fde2e4;
+    --hac-navy: #2a2e3a;
+    --hac-navy-soft: #4a5066;
+    --hac-blue: #2085e0;
+    --hac-blue-dark: #1666b3;
+
+    --bg-base: #eef2f7;
+    --bg-tint: #e6edf5;
+    --bg-soft: #f4f1ee;
+
+    --card: #ffffff;
+    --card-soft: #fafbfd;
+    --line: rgba(42, 46, 58, 0.08);
+    --line-strong: rgba(42, 46, 58, 0.14);
+
+    --ink: #1a1d26;
+    --ink-mid: #5b6172;
+    --ink-soft: #9097a8;
+
+    /* Semantic mapping to palette - no greens, no ambers */
+    --pos: var(--hac-red);
+    --neutral: var(--hac-blue);
+    --neg: var(--hac-navy);
+
+    --shadow-card: 0 2px 4px rgba(20, 25, 40, 0.04), 0 14px 38px rgba(20, 25, 40, 0.06);
+    --shadow-hero: 0 12px 50px rgba(237, 28, 36, 0.10), 0 2px 8px rgba(20, 25, 40, 0.05);
+    --shadow-pop: 0 1px 2px rgba(20, 25, 40, 0.06), 0 6px 18px rgba(20, 25, 40, 0.10);
+
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --radius-pill: 999px;
+
+    --display: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    --body: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--body); }
+
+  html, body {
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(237, 28, 36, 0.08), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 30%, rgba(32, 133, 224, 0.05), transparent 60%),
+      linear-gradient(180deg, var(--bg-tint) 0%, var(--bg-base) 50%, var(--bg-soft) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 14px;
+    font-weight: 300; /* DEFAULT = LIGHT */
+    line-height: 1.5;
+  }
+
+  /* ============ TOP NAV ============ */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 36px;
+    position: relative;
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    color: var(--hac-navy);
+    letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--hac-red) 0%, var(--hac-red-dark) 100%);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+    box-shadow: 0 4px 12px rgba(237, 28, 36, 0.30);
+  }
+  .brand-name { font-weight: 500; } /* MEDIUM */
+  .brand-sub { color: var(--ink-soft); font-style: italic; font-size: 13px; font-weight: 300; }
+
+  .nav-center {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 6px;
+    display: flex;
+    gap: 2px;
+    box-shadow: 0 2px 8px rgba(20, 25, 40, 0.04);
+  }
+  .nav-icon {
+    width: 34px; height: 34px;
+    border-radius: var(--radius-pill);
+    display: grid; place-items: center;
+    cursor: pointer;
+    color: var(--ink-mid);
+    transition: all 0.18s ease;
+    border: none;
+    background: transparent;
+  }
+  .nav-icon:hover { background: rgba(42, 46, 58, 0.06); color: var(--ink); }
+  .nav-icon.active { background: var(--hac-navy); color: #fff; }
+  .nav-icon svg { width: 16px; height: 16px; }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--line);
+    display: grid; place-items: center;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .icon-btn:hover { background: #fff; color: var(--ink); }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  .user-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 5px 14px 5px 5px;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-card);
+  }
+  .user-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--hac-navy), var(--hac-navy-soft));
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
+  .user-name { font-size: 12px; font-weight: 500; color: var(--ink); }
+  .user-role { font-size: 10px; color: var(--ink-soft); margin-top: -2px; font-weight: 300; }
+
+  /* ============ HEADER ============ */
+  .header {
+    padding: 4px 36px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    gap: 24px;
+    position: relative;
+  }
+  .header-left { padding-top: 26px; }
+  .header-eyebrow {
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  .header-title {
+    font-weight: 600; /* SEMIBOLD - top-level title */
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--hac-navy);
+  }
+  .header-title em {
+    font-style: italic;
+    font-weight: 600;
+    color: var(--hac-red);
+  }
+  .header-meta {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--ink-mid);
+    font-size: 12.5px;
+    font-weight: 300;
+  }
+  .header-meta-divider { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-soft); }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--hac-red);
+    box-shadow: 0 0 0 4px rgba(237, 28, 36, 0.18);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(237, 28, 36, 0.18); }
+    50% { box-shadow: 0 0 0 7px rgba(237, 28, 36, 0.08); }
+  }
+
+  /* ---- HERO 3D BARS ---- */
+  .hero-stage {
+    position: relative;
+    height: 320px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    perspective: 1200px;
+  }
+  .bars-fan {
+    position: relative;
+    width: 380px;
+    height: 280px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    transform-style: preserve-3d;
+  }
+  .bar {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    width: 38px;
+    border-radius: 24px 24px 6px 6px;
+    transform-origin: bottom center;
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow:
+      0 18px 38px rgba(0,0,0,0.10),
+      inset 0 0 0 1px rgba(255,255,255,0.6),
+      inset -8px 0 16px rgba(0,0,0,0.08),
+      inset 8px 0 16px rgba(255,255,255,0.7);
+  }
+  .bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    border-radius: 24px 24px 6px 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55), transparent);
+    pointer-events: none;
+  }
+  .bar::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: 6px;
+    width: 6px;
+    height: 60%;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), transparent);
+    filter: blur(1.5px);
+    pointer-events: none;
+  }
+  /* Bar variants - HAC palette only: red gradient (priority), blue, navy */
+  .bar-1 { background: linear-gradient(165deg, #fff 0%, #fbb6ba 35%, #ed1c24 100%); height: 240px; transform: translateX(-50%) rotate(-32deg) translateY(20px); }
+  .bar-2 { background: linear-gradient(165deg, #fff 0%, #f88087 35%, #b5121f 100%); height: 215px; transform: translateX(-50%) rotate(-18deg) translateY(10px); }
+  .bar-3 { background: linear-gradient(165deg, #fff 0%, #fbb6ba 35%, #ed1c24 100%); height: 200px; transform: translateX(-50%) rotate(-6deg); }
+  .bar-4 { background: linear-gradient(165deg, #fff 0%, #94c6f0 35%, #2085e0 100%); height: 175px; transform: translateX(-50%) rotate(6deg); }
+  .bar-5 { background: linear-gradient(165deg, #fff 0%, #cbe3f8 35%, #1666b3 100%); height: 155px; transform: translateX(-50%) rotate(18deg) translateY(10px); }
+  .bar-6 { background: linear-gradient(165deg, #fff 0%, #9ea1ac 35%, #2a2e3a 100%); height: 125px; transform: translateX(-50%) rotate(32deg) translateY(20px); }
+
+  .bars-fan:hover .bar-1 { transform: translateX(-50%) rotate(-34deg) translateY(15px); }
+  .bars-fan:hover .bar-6 { transform: translateX(-50%) rotate(34deg) translateY(15px); }
+
+  /* ---- HERO CENTER CARD ---- */
+  .hero-center-card {
+    position: absolute;
+    bottom: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 14px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-hero);
+    min-width: 240px;
+    z-index: 5;
+    border: 1px solid var(--line);
+  }
+  .hero-center-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--hac-red), var(--hac-red-dark));
+    color: #fff;
+    display: grid; place-items: center;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    box-shadow: 0 4px 10px rgba(237, 28, 36, 0.25);
+  }
+  .hero-center-text { line-height: 1.2; }
+  .hero-center-label { font-size: 10.5px; color: var(--ink-soft); font-weight: 300; }
+  .hero-center-value {
+    font-size: 26px;
+    font-weight: 300; /* light */
+    color: var(--ink);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    margin-top: 2px;
+    display: flex; align-items: baseline; gap: 5px;
+  }
+  .hero-center-value sup {
+    font-size: 11px;
+    color: var(--hac-red);
+    font-weight: 500;
+  }
+  .hero-refresh {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--bg-base);
+    color: var(--ink-mid);
+    display: grid; place-items: center;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    transition: transform 0.4s;
+  }
+  .hero-refresh:hover { transform: rotate(180deg); background: #fff; }
+  .hero-refresh svg { width: 11px; height: 11px; }
+
+  /* ---- HEADER RIGHT ---- */
+  .header-right {
+    padding-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .status-pills { display: flex; gap: 8px; }
+  .status-pill {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 7px 14px;
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    font-weight: 300;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 1px 3px rgba(20,25,40,0.03);
+  }
+  .status-pill strong { color: var(--ink); font-weight: 500; }
+  .status-pill.up strong { color: var(--hac-red); }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--hac-red); }
+
+  .filter-row {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .filter-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-style: italic;
+    font-weight: 300;
+  }
+  .stream-filter {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(20,25,40,0.03);
+    min-width: 200px;
+    transition: all 0.18s;
+  }
+  .stream-filter:hover { border-color: var(--line-strong); }
+  .stream-filter .stream-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: conic-gradient(var(--hac-red) 0 33%, var(--hac-blue) 33% 66%, var(--hac-navy) 66% 100%);
+  }
+  .stream-filter .chev { margin-left: auto; color: var(--ink-soft); }
+  .stream-filter .chev svg { width: 10px; height: 10px; }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-pop);
+    padding: 6px;
+    min-width: 220px;
+    display: none;
+    z-index: 50;
+  }
+  .dropdown-menu.show { display: block; }
+  .dropdown-item {
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink);
+    font-weight: 400;
+    transition: background 0.14s;
+  }
+  .dropdown-item:hover { background: var(--bg-base); }
+  .dropdown-item .item-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .dropdown-item.iso .item-dot { background: var(--hac-red); }
+  .dropdown-item.strategy .item-dot { background: var(--hac-blue); }
+  .dropdown-item.training .item-dot { background: var(--hac-navy); }
+  .dropdown-item.all .item-dot {
+    background: conic-gradient(var(--hac-red) 0 33%, var(--hac-blue) 33% 66%, var(--hac-navy) 66% 100%);
+  }
+  .dropdown-item.active { background: var(--bg-tint); font-weight: 500; }
+
+  /* ============ TABS ============ */
+  .tab-row {
+    margin: 30px 36px 0;
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tab {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tab:hover { background: rgba(255, 255, 255, 0.85); transform: translateY(-1px); }
+  .tab.active {
+    background: #fff;
+    border-color: transparent;
+    box-shadow: var(--shadow-card);
+  }
+  .tab.active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+    padding: 1.5px;
+    background: linear-gradient(135deg, var(--hac-red), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .tab-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .tab-icon {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: var(--bg-base);
+    color: var(--ink-mid);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .tab-icon svg { width: 15px; height: 15px; }
+  .tab.active .tab-icon {
+    background: linear-gradient(135deg, var(--hac-red), var(--hac-red-dark));
+    color: #fff;
+  }
+  .tab-text { min-width: 0; }
+  .tab-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+  .tab-sub {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+  .tab-value {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .tab-value sup {
+    font-size: 10px;
+    color: var(--hac-red);
+    font-weight: 500;
+    margin-left: 2px;
+  }
+
+  /* ============ MAIN GRID ============ */
+  .main-grid {
+    padding: 22px 36px 36px;
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+  }
+  .card:hover { transform: translateY(-2px); }
+  .card.wide { grid-column: span 2; }
+  .card.full { grid-column: span 3; }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13.5px;
+    font-weight: 500; /* MEDIUM - other titles */
+    color: var(--ink);
+  }
+  .card-title-icon { width: 18px; height: 18px; color: var(--hac-red); }
+  .card-title-icon svg { width: 100%; height: 100%; }
+  .card-link {
+    color: var(--ink-soft);
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .card-link:hover { background: var(--bg-base); color: var(--ink); }
+  .card-link svg { width: 11px; height: 11px; }
+  .card-sub {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+  .card-value {
+    font-size: 38px;
+    font-weight: 300; /* LIGHT */
+    color: var(--ink);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .card-value .delta {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(237, 28, 36, 0.10);
+    color: var(--hac-red);
+    letter-spacing: 0;
+  }
+  .card-value .delta.neutral {
+    background: rgba(32, 133, 224, 0.10);
+    color: var(--hac-blue);
+  }
+  .card-value .delta.down {
+    background: rgba(42, 46, 58, 0.10);
+    color: var(--hac-navy);
+  }
+  .card-value .unit {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+
+  /* ---- Mini bar chart ---- */
+  .minibar-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 56px;
+    margin-top: 8px;
+  }
+  .mb { flex: 1; border-radius: 2px; min-height: 4px; transition: all 0.3s; }
+  .mb.red { background: linear-gradient(180deg, var(--hac-red), var(--hac-red-dark)); }
+  .mb.red-soft { background: linear-gradient(180deg, #fcb8bb, #f88087); }
+  .mb.blue { background: linear-gradient(180deg, var(--hac-blue), var(--hac-blue-dark)); }
+  .mb.blue-soft { background: linear-gradient(180deg, #cbe3f8, #94c6f0); }
+  .mb.navy { background: linear-gradient(180deg, var(--hac-navy), #15171f); }
+  .mb.navy-soft { background: linear-gradient(180deg, #cbcdd3, #9ea1ac); }
+
+  .minibar-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 9.5px;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+
+  /* ---- Split metrics ---- */
+  .split-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .split-cell {
+    border-left: 2px solid var(--line-strong);
+    padding-left: 10px;
+  }
+  .split-cell.red { border-color: var(--hac-red); }
+  .split-cell.blue { border-color: var(--hac-blue); }
+  .split-cell.navy { border-color: var(--hac-navy); }
+  .split-label { font-size: 10px; color: var(--ink-soft); font-weight: 300; }
+  .split-value {
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+  .split-meta {
+    font-size: 10px;
+    color: var(--ink-mid);
+    margin-top: 1px;
+    font-weight: 300;
+  }
+
+  .indicator { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .ind-red { background: var(--hac-red); }
+  .ind-blue { background: var(--hac-blue); }
+  .ind-navy { background: var(--hac-navy); }
+
+  /* ============ FUNNEL RIBBON (dark card) ============ */
+  .funnel-dark-card {
+    grid-column: span 3;
+    background: linear-gradient(135deg, #1a1d26 0%, #2a2e3a 60%, #2a1f24 100%);
+    border-radius: var(--radius-md);
+    padding: 28px 30px 24px;
+    border: 1px solid rgba(255,255,255,0.05);
+    box-shadow: 0 8px 30px rgba(20, 25, 40, 0.12);
+    position: relative;
+    overflow: hidden;
+  }
+  .funnel-dark-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 30% 50%, rgba(237, 28, 36, 0.25), transparent 60%),
+      radial-gradient(ellipse 50% 70% at 80% 50%, rgba(32, 133, 224, 0.18), transparent 60%);
+    pointer-events: none;
+  }
+  .funnel-dark-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    position: relative; z-index: 2;
+    margin-bottom: 16px;
+  }
+  .funnel-dark-title-block {
+    color: #fff;
+  }
+  .funnel-dark-title {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-bottom: 4px;
+  }
+  .funnel-dark-sub {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+  }
+
+  /* scenario filter pills */
+  .scenario-pills {
+    display: flex;
+    gap: 4px;
+    background: rgba(255,255,255,0.06);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .scenario-pill {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: var(--body);
+  }
+  .scenario-pill:hover { color: #fff; }
+  .scenario-pill.active {
+    background: linear-gradient(135deg, var(--hac-red), var(--hac-red-dark));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(237, 28, 36, 0.35);
+  }
+
+  /* Pills inside the modal sit on a white background — override for visibility */
+  .insight-modal .scenario-pills {
+    background: var(--bg-base);
+    border: 1px solid var(--line-strong);
+  }
+  .insight-modal .scenario-pill {
+    color: var(--ink-mid);
+  }
+  .insight-modal .scenario-pill:hover { color: var(--ink); background: var(--line); }
+  .insight-modal .scenario-pill.active {
+    background: linear-gradient(135deg, var(--hac-red), var(--hac-red-dark));
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(237, 28, 36, 0.35);
+  }
+
+  /* ============ NEW SELECTABLE FUNNEL ============ */
+  /* Outer container — both header row and SVG live here so column highlights span both */
+  .funnel-body {
+    position: relative;
+  }
+  /* Holds the absolutely-positioned column bg divs — fills the body */
+  .funnel-col-highlights {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  /* Per-column hover background: absolutely positioned, spans from top of header to bottom of chart */
+  .funnel-col-bg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.95);
+    border-radius: var(--radius-sm);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    z-index: 1;
+  }
+  .funnel-col-bg.on { opacity: 1; }
+  /* stage headers across the top */
+  .funnel-stages {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0;
+    margin-bottom: 0;
+  }
+  .funnel-stage {
+    text-align: left;
+    padding: 8px 12px;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: background 0.18s ease;
+    position: relative;
+    z-index: 3;
+    background: transparent;
+  }
+  .funnel-stage:first-child { border-left: none; }
+  .funnel-stage.selected { background: rgba(255,255,255,0.10); }
+  /* Hover: text goes dark — white background comes from .funnel-col-bg behind */
+  .funnel-stage.hovered .funnel-stage-label { color: var(--ink-mid); }
+  .funnel-stage.hovered .funnel-stage-value { color: var(--ink-soft); }
+  .funnel-stage.hovered .funnel-stage-weighted { color: var(--ink); }
+  .funnel-stage-label {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 400;
+    margin-bottom: 5px;
+    letter-spacing: 0.02em;
+    display: flex; align-items: center; gap: 6px;
+    transition: color 0.18s;
+  }
+  .funnel-stage-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .funnel-stage-value {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 300;
+    margin-top: 3px;
+    transition: color 0.18s;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .funnel-stage-count {
+    font-size: 10px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: -0.02em;
+  }
+  .funnel-stage-weighted {
+    font-size: 22px;
+    color: #fff;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-top: 5px;
+    transition: color 0.18s;
+  }
+
+  /* the funnel ribbon area */
+  .funnel-wrap {
+    position: relative;
+    height: 320px;
+    z-index: 2;
+  }
+  .funnel-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .funnel-seg {
+    cursor: pointer;
+    transition: opacity 0.25s ease, fill 0.25s ease;
+  }
+  .funnel-seg.dim { opacity: 0.32; }
+
+  /* faint hidden scenario-overlay ribbons (non-active scenarios) */
+  .funnel-overlay {
+    opacity: 0.14;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .funnel-overlay.bull { opacity: 0.16; }
+  .funnel-overlay.bear { opacity: 0.12; }
+
+  /* SVG hit areas — hover handled by .funnel-col-bg DOM divs, not SVG rects */
+
+  .funnel-hit { cursor: pointer; }
+
+  .funnel-divider { stroke: rgba(255,255,255,0.10); stroke-width: 1; }
+  .funnel-fye-line { stroke: #ed1c24; stroke-width: 1.5; stroke-dasharray: 4 5; opacity: 0.85; }
+
+  /* floating Insight button shown on the hovered (white) segment */
+  .funnel-insight-btn {
+    position: absolute;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px 0;
+    z-index: 6;
+  }
+  .funnel-insight-btn.show { display: inline-flex; }
+  .funnel-insight-btn svg { width: 11px; height: 11px; }
+  .funnel-insight-btn:hover { color: var(--hac-red); }
+
+  /* ============ INSIGHT MODAL ============ */
+  .insight-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 25, 40, 0.45);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 32px;
+  }
+  .insight-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+  .insight-modal {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    width: min(920px, 100%);
+    max-height: 92vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 80px rgba(20,25,40,0.35);
+    border: 1px solid var(--line);
+  }
+  .insight-modal-head {
+    padding: 28px 32px 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .insight-modal-eyebrow {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .insight-modal-eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .insight-modal-title {
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .insight-close {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--bg-base);
+    color: var(--ink-mid);
+    cursor: pointer;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .insight-close:hover { background: #fff; color: var(--ink); border-color: var(--line-strong); }
+  .insight-close svg { width: 15px; height: 15px; }
+
+  .insight-figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 28px 32px;
+  }
+  .insight-figure {
+    border-left: 2.5px solid var(--line-strong);
+    padding-left: 18px;
+  }
+  .insight-figure.red { border-color: var(--hac-red); }
+  .insight-figure.blue { border-color: var(--hac-blue); }
+  .insight-figure-label {
+    font-size: 11px; color: var(--ink-soft); font-weight: 400;
+  }
+  .insight-figure-value {
+    font-size: 32px; font-weight: 300; color: var(--ink);
+    letter-spacing: -0.025em; line-height: 1; margin-top: 8px;
+  }
+  .insight-figure-meta { font-size: 11px; color: var(--ink-mid); margin-top: 6px; font-weight: 300; }
+
+  .insight-table-wrap {
+    overflow-y: auto;
+    padding: 0 32px 32px;
+  }
+  .insight-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .insight-table thead th {
+    position: sticky; top: 0;
+    background: #fff;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+  .insight-table tbody td {
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font-weight: 300;
+    vertical-align: middle;
+  }
+  .insight-table tbody tr:hover { background: var(--card-soft); }
+  .insight-table .t-client { font-weight: 500; }
+  .insight-table .t-rev { font-weight: 500; white-space: nowrap; }
+  .insight-checkin {
+    display: inline-flex; align-items: center; gap: 7px;
+    white-space: nowrap;
+  }
+  .checkin-light { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .checkin-light.green { background: #22a85a; box-shadow: 0 0 0 3px rgba(34,168,90,0.18); }
+  .checkin-light.orange { background: #d4860a; box-shadow: 0 0 0 3px rgba(212,134,10,0.18); }
+  .checkin-light.red { background: var(--hac-red); box-shadow: 0 0 0 3px rgba(237,28,36,0.15); }
+  /* Stream left-border accent in insight tables */
+  .insight-table tbody tr.stream-mgmt td:first-child { box-shadow: inset 3px 0 0 var(--hac-blue); }
+  .insight-table tbody tr.stream-iso td:first-child { box-shadow: inset 3px 0 0 var(--hac-red); }
+  .insight-table tbody tr.stream-training td:first-child { box-shadow: inset 3px 0 0 var(--hac-navy); }
+  .insight-empty {
+    padding: 40px; text-align: center; color: var(--ink-soft);
+    font-size: 13px; font-weight: 300;
+  }
+
+  /* Stream summary cards */
+  .stream-summary-card .card-value { font-size: 30px; }
+  .stream-summary-card .card-link { cursor: pointer; border: none; background: none; }
+
+  /* Stream modal funnel wrap */
+  #streamFunnelWrap { cursor: pointer; }
+
+  /* Sort buttons inside insight modal */
+  .insight-sort-btn {
+    background: var(--bg-base);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-mid);
+    cursor: pointer;
+    font-family: var(--body);
+    transition: all 0.15s;
+  }
+  .insight-sort-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+  .insight-sort-btn.active {
+    background: var(--hac-navy);
+    border-color: var(--hac-navy);
+    color: #fff;
+    font-weight: 500;
+  }
+  .insight-th-sortable { cursor: pointer; user-select: none; }
+  .insight-th-sortable:hover { color: var(--ink); }
+  .sort-arrow { opacity: 0.4; font-size: 9px; }
+
+  /* ============ BANKED VS INVOICED block ============ */
+  .bvi-card {
+    grid-column: span 3;
+    background:
+      linear-gradient(135deg, #f7f3ee 0%, #ebe5dc 100%);
+    border-radius: var(--radius-md);
+    padding: 26px 30px 22px;
+    border: 1px solid rgba(42, 46, 58, 0.06);
+    box-shadow: 0 4px 18px rgba(20, 25, 40, 0.04);
+    position: relative;
+  }
+  .bvi-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 8px;
+  }
+  .bvi-title-block { }
+  .bvi-title {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    margin-bottom: 4px;
+  }
+  .bvi-sub {
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    font-weight: 300;
+  }
+  .bvi-legend {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  .bvi-legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px;
+    color: var(--ink-mid);
+    font-weight: 400;
+  }
+  .bvi-legend-swatch {
+    width: 18px; height: 3px; border-radius: 2px;
+  }
+  .bvi-legend-swatch.banked { background: var(--hac-red); }
+  .bvi-legend-swatch.invoiced {
+    background: repeating-linear-gradient(to right, var(--hac-navy) 0 3px, transparent 3px 6px);
+  }
+
+  .bvi-show-more {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 7px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bvi-show-more::before { content: '+'; color: var(--hac-red); font-weight: 600; }
+
+  .bvi-chart-wrap {
+    position: relative;
+    height: 180px;
+    margin-top: 12px;
+  }
+  .bvi-svg { width: 100%; height: 100%; }
+
+  /* floating tooltip on the line */
+  .bvi-tooltip {
+    position: absolute;
+    top: 8px;
+    left: 49%;
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+  }
+  .bvi-tip {
+    background: #fff;
+    border-radius: var(--radius-pill);
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    border: 1px solid var(--line);
+  }
+  .bvi-tip.dark {
+    background: var(--hac-navy);
+    color: #fff;
+    border-color: var(--hac-navy);
+  }
+  .bvi-tip-line {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    width: 1px;
+    bottom: 0;
+    background: repeating-linear-gradient(180deg, rgba(42,46,58,0.4) 0 2px, transparent 2px 4px);
+  }
+
+  .bvi-months {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    justify-content: space-between;
+  }
+  .bvi-month-pill {
+    flex: 1;
+    text-align: center;
+    background: rgba(255,255,255,0.5);
+    border-radius: var(--radius-pill);
+    padding: 5px 0;
+    font-size: 10.5px;
+    color: var(--ink-mid);
+    font-weight: 400;
+    text-transform: lowercase;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .bvi-month-pill:hover { background: #fff; }
+  .bvi-month-pill.active {
+    background: var(--hac-navy);
+    color: #fff;
+  }
+
+  /* Progress bar replacing the bottom stats */
+  .bvi-progress-block {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(42, 46, 58, 0.08);
+  }
+  .bvi-progress-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .bvi-progress-label {
+    font-size: 12px;
+    color: var(--ink-mid);
+    font-weight: 500;
+  }
+  .bvi-progress-meta {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+  .bvi-progress-meta strong {
+    color: var(--hac-red);
+    font-weight: 600;
+  }
+  .bvi-progress-bar {
+    position: relative;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    background: rgba(42, 46, 58, 0.04);
+    overflow: visible;
+  }
+  /* hatched remaining portion shown across full track behind the fill */
+  .bvi-progress-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-pill);
+    background:
+      repeating-linear-gradient(-45deg,
+        rgba(42, 46, 58, 0.18) 0 2px,
+        transparent 2px 7px);
+    opacity: 0.6;
+  }
+  .bvi-progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--hac-red), var(--hac-red-dark));
+    box-shadow: 0 4px 12px rgba(237, 28, 36, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 18px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .bvi-progress-handle {
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    background: #fff;
+    border-radius: 50%;
+    border: 2px solid var(--hac-red);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    display: grid;
+    place-items: center;
+  }
+  .bvi-progress-handle::after {
+    content: '';
+    width: 4px; height: 14px;
+    background: repeating-linear-gradient(180deg, var(--hac-red) 0 2px, transparent 2px 4px);
+    border-radius: 2px;
+  }
+  .bvi-progress-foot {
+    display: flex; justify-content: space-between;
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    font-weight: 300;
+  }
+  .bvi-progress-foot .lhs strong {
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .bvi-progress-foot .rhs {
+    text-align: right;
+  }
+  .bvi-progress-foot .rhs em {
+    font-style: normal;
+    color: var(--hac-red);
+    font-weight: 500;
+  }
+
+  /* ---- Stream split bar (pipeline by service line) ---- */
+  .stream-bar {
+    margin-top: 14px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    display: flex;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .stream-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    transition: flex 0.4s;
+  }
+  .stream-seg.iso { background: linear-gradient(180deg, var(--hac-red), var(--hac-red-dark)); }
+  .stream-seg.strategy { background: linear-gradient(180deg, var(--hac-blue), var(--hac-blue-dark)); }
+  .stream-seg.training { background: linear-gradient(180deg, var(--hac-navy), #15171f); }
+
+  .stream-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .stream-legend-item {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    font-weight: 300;
+  }
+  .stream-legend-item strong { color: var(--ink); font-weight: 500; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .legend-dot.iso { background: var(--hac-red); }
+  .legend-dot.strategy { background: var(--hac-blue); }
+  .legend-dot.training { background: var(--hac-navy); }
+
+  /* ============ AI ASSISTANT PANEL ============ */
+  .ai-panel {
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 20px 20px 16px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    position: sticky;
+    top: 20px;
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+  }
+  .ai-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .ai-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 500;
+  }
+  .ai-spark { width: 16px; height: 16px; color: var(--hac-red); }
+  .ai-suggests {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ai-suggest {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 9px 14px;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-soft);
+  }
+  .ai-suggest:hover {
+    border-color: var(--hac-red);
+    background: rgba(237, 28, 36, 0.04);
+  }
+  .ai-suggest .plus { color: var(--ink-soft); font-size: 14px; line-height: 0; }
+
+  .ai-conversation {
+    flex: 1;
+    overflow-y: auto;
+    margin: 0 -8px;
+    padding: 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ai-msg {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .ai-msg-meta { font-size: 9.5px; color: var(--ink-soft); margin-bottom: 4px; font-weight: 300; }
+  .ai-bubble {
+    background: var(--bg-base);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: var(--ink);
+    font-weight: 300;
+  }
+  .ai-bubble strong { font-weight: 500; }
+  .ai-msg.user { flex-direction: row-reverse; }
+  .ai-msg.user .ai-bubble {
+    background: linear-gradient(135deg, var(--hac-red), var(--hac-red-dark));
+    color: #fff;
+  }
+  .ai-avatar {
+    width: 22px; height: 22px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 10px;
+    background: var(--hac-navy);
+    color: #fff;
+    font-weight: 500;
+  }
+  .ai-avatar.bot {
+    background: linear-gradient(135deg, var(--hac-red), var(--hac-red-dark));
+    font-weight: 600;
+  }
+
+  .ai-models {
+    margin-top: 14px;
+    display: flex; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ai-model {
+    font-size: 10.5px;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-base);
+    color: var(--ink-mid);
+    cursor: pointer;
+    font-weight: 400;
+  }
+  .ai-model.active {
+    background: var(--hac-navy);
+    color: #fff;
+  }
+
+  .ai-input {
+    margin-top: 12px;
+    background: var(--bg-base);
+    border-radius: var(--radius-pill);
+    padding: 8px 8px 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+  }
+  .ai-input input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    color: var(--ink);
+    font-weight: 300;
+  }
+  .ai-input input::placeholder { color: var(--ink-soft); }
+  .ai-send {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--hac-navy);
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+    border: none;
+  }
+  .ai-send svg { width: 13px; height: 13px; }
+
+  /* ============ REVENUE TAB ============ */
+  .progress-track {
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-base);
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, var(--hac-red), var(--hac-red-dark));
+    transition: width 0.6s ease;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--ink-mid);
+    font-weight: 300;
+  }
+
+  .stacked-bars { 
+    height: 130px;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .stack-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    height: 100%;
+    justify-content: flex-start;
+  }
+  .stack-seg { border-radius: 2px; min-height: 2px; transition: opacity 0.2s; }
+  .stack-seg:hover { opacity: 0.85; }
+  .stack-seg.iso { background: var(--hac-red); }
+  .stack-seg.strategy { background: var(--hac-blue); }
+  .stack-seg.training { background: var(--hac-navy); }
+  .stack-labels {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+  }
+  .stack-label {
+    flex: 1;
+    text-align: center;
+    font-size: 9px;
+    color: var(--ink-soft);
+    font-weight: 300;
+  }
+  .stack-label.fy {
+    color: var(--hac-red);
+    font-weight: 600;
+  }
+
+  /* ============ RUNWAY TAB ============ */
+  .runway-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 14px;
+  }
+  .scenario-card {
+    background: #fff;
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+  .scenario-card.base { border-color: var(--hac-red); border-width: 1.5px; }
+  .scenario-card.base::before {
+    content: 'Base case';
+    position: absolute;
+    top: -10px; left: 18px;
+    background: var(--hac-red);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+  }
+  .scenario-title {
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+  .scenario-months {
+    font-size: 44px;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .scenario-months .unit { font-size: 13px; color: var(--ink-soft); font-weight: 300; }
+  .scenario-meta {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .scenario-meta strong { color: var(--ink); font-weight: 500; }
+  .scenario-bar {
+    margin-top: 12px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-base);
+    overflow: hidden;
+  }
+  .scenario-fill { height: 100%; border-radius: var(--radius-pill); }
+  .scenario-fill.cons { background: linear-gradient(90deg, var(--hac-navy), #15171f); }
+  .scenario-fill.base { background: linear-gradient(90deg, var(--hac-red), var(--hac-red-dark)); }
+  .scenario-fill.opt { background: linear-gradient(90deg, var(--hac-blue), var(--hac-blue-dark)); }
+
+  /* Team builder */
+  .team-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .team-row:last-child { border-bottom: none; }
+  .team-info { display: flex; align-items: center; gap: 10px; }
+  .team-role { font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  .team-salary { font-size: 10.5px; color: var(--ink-soft); font-weight: 300; }
+  .team-counter {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-base);
+    border-radius: var(--radius-pill);
+    padding: 2px;
+  }
+  .counter-btn {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: grid; place-items: center;
+    transition: all 0.15s;
+  }
+  .counter-btn:hover { border-color: var(--hac-red); color: var(--hac-red); }
+  .counter-val { min-width: 26px; text-align: center; font-size: 12.5px; font-weight: 500; }
+
+  .cost-total {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1.5px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cost-total-label {
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  .cost-total-val { font-size: 24px; font-weight: 300; letter-spacing: -0.02em; }
+
+  /* ============ CASH FLOW TAB ============ */
+  .cashflow-chart {
+    height: 200px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
+    position: relative;
+    padding-top: 30px;
+  }
+  .cf-axis {
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .cf-month {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .cf-pos, .cf-neg {
+    width: 60%;
+    border-radius: 4px;
+    transition: all 0.3s;
+    position: absolute;
+    left: 20%;
+  }
+  .cf-pos { background: linear-gradient(180deg, var(--hac-red), var(--hac-red-dark)); bottom: 50%; }
+  .cf-neg { background: linear-gradient(180deg, var(--hac-navy-soft), var(--hac-navy)); top: 50%; }
+  .cf-month-label {
+    position: absolute;
+    bottom: -22px;
+    font-size: 9.5px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 400;
+  }
+  .cf-month.fy-mark::after {
+    content: 'FY end';
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--hac-red);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .cf-month.fy-mark::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    bottom: -22px;
+    left: 50%;
+    width: 1px;
+    background: repeating-linear-gradient(180deg, var(--hac-red) 0 3px, transparent 3px 6px);
+  }
+
+  .cf-events {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .cf-event {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .cf-event:last-child { border-bottom: none; }
+  .cf-event-left { display: flex; align-items: center; gap: 10px; }
+  .cf-event-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .cf-event-dot.in { background: var(--hac-red); }
+  .cf-event-dot.out { background: var(--hac-navy); }
+  .cf-event-name { font-weight: 500; color: var(--ink); }
+  .cf-event-date { font-size: 10.5px; color: var(--ink-soft); margin-top: 1px; font-weight: 300; }
+  .cf-event-val { font-size: 14px; font-weight: 400; color: var(--ink); }
+  .cf-event-val.in { color: var(--hac-red); }
+  .cf-event-val.out { color: var(--hac-navy); }
+
+  /* ============ TAB CONTENT ============ */
+  .tab-content { display: none; animation: fadeIn 0.35s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ FOOTER ============ */
+  .footer-strip {
+    margin: 8px 36px 24px;
+    padding: 14px 22px;
+    background: rgba(255,255,255,0.5);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--ink-mid);
+    font-weight: 300;
+  }
+  .footer-strip .footer-left { display: flex; gap: 18px; align-items: center; }
+  .footer-strip .footer-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-soft); }
+
+  @media (max-width: 1280px) { .main-grid { grid-template-columns: 2.5fr 1fr; } }
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .ai-panel { position: static; }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    .card.full { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== TOP NAV ============== -->
+<div class="topnav">
+  <div class="brand">
+    <div class="brand-mark">H</div>
+    <div>
+      <div class="brand-name">Hesham Abbas <span class="brand-sub">for Consulting</span></div>
+    </div>
+  </div>
+
+  <div class="nav-center">
+    <button class="nav-icon active" title="Financial Cockpit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+    <button class="nav-icon" title="History">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <button class="nav-icon" title="Clients">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14.5 19c0-2 1.5-3.5 3.5-3.5s3.5 1.5 3.5 3.5"/></svg>
+    </button>
+    <button class="nav-icon" title="Reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+    </button>
+    <button class="nav-icon" title="Folders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+    </button>
+    <button class="nav-icon" title="Calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-right">
+    <button class="icon-btn" title="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>
+    </button>
+    <button class="icon-btn" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <div class="user-pill">
+      <div class="user-avatar">AM</div>
+      <div>
+        <div class="user-name">Abdullah Madany</div>
+        <div class="user-role">Senior Partner</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== HEADER ============== -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-eyebrow">Financial cockpit · v1 sample</div>
+    <h1 class="header-title">Forward<br/><em>12 Months</em></h1>
+    <div class="header-meta">
+      <span class="live-dot"></span>
+      <span>Live · syncing with HAC drive</span>
+      <span class="header-meta-divider"></span>
+      <span>Updated Mon 09:14</span>
+      <span class="header-meta-divider"></span>
+      <span>USD · ref FX 30 May 2026</span>
+    </div>
+  </div>
+
+  <div class="hero-stage">
+    <div class="bars-fan">
+      <div class="bar bar-1"></div>
+      <div class="bar bar-2"></div>
+      <div class="bar bar-3"></div>
+      <div class="bar bar-4"></div>
+      <div class="bar bar-5"></div>
+      <div class="bar bar-6"></div>
+      <div class="hero-center-card">
+        <div class="hero-center-icon">HAC</div>
+        <div class="hero-center-text">
+          <div class="hero-center-label">Total forward pipe · weighted</div>
+          <div class="hero-center-value">$377.6K <sup>● live</sup></div>
+        </div>
+        <div class="hero-refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-right" style="position: relative;">
+    <div class="status-pills">
+      <div class="status-pill"><span class="dot"></span><span>FY 2026 · <strong>6 mo left</strong></span></div>
+      <div class="status-pill up"><span>Run-rate <strong>$650K</strong></span></div>
+    </div>
+    <div class="filter-row" style="position: relative;">
+      <span class="filter-label">stream</span>
+      <button class="stream-filter" id="streamFilter" data-stream="all">
+        <span class="stream-dot"></span>
+        <span id="streamLabel">All streams</span>
+        <span class="chev"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4.5L6 7.5L9 4.5"/></svg></span>
+      </button>
+      <div class="dropdown-menu" id="streamMenu">
+        <div class="dropdown-item all active" data-value="all" data-label="All streams">
+          <span class="item-dot"></span><span>All streams</span>
+        </div>
+        <div class="dropdown-item iso" data-value="iso" data-label="ISO & Quality">
+          <span class="item-dot"></span><span>ISO & Quality</span>
+        </div>
+        <div class="dropdown-item strategy" data-value="strategy" data-label="Strategy & Management">
+          <span class="item-dot"></span><span>Strategy & Management</span>
+        </div>
+        <div class="dropdown-item training" data-value="training" data-label="Training">
+          <span class="item-dot"></span><span>Training</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== TABS ============== -->
+<div class="tab-row">
+  <div class="tab active" data-tab="pipeline">
+    <div class="tab-left">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg>
+      </div>
+      <div class="tab-text">
+        <div class="tab-name">Pipeline</div>
+        <div class="tab-sub">funnel · scenarios</div>
+      </div>
+    </div>
+    <div class="tab-value">$378K<sup>w</sup></div>
+  </div>
+
+  <div class="tab" data-tab="revenue">
+    <div class="tab-left">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+      </div>
+      <div class="tab-text">
+        <div class="tab-name">Revenue</div>
+        <div class="tab-sub">YTD · target · mix</div>
+      </div>
+    </div>
+    <div class="tab-value">$245K<sup>ytd</sup></div>
+  </div>
+
+  <div class="tab" data-tab="runway">
+    <div class="tab-left">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>
+      </div>
+      <div class="tab-text">
+        <div class="tab-name">Runway</div>
+        <div class="tab-sub">team affordability</div>
+      </div>
+    </div>
+    <div class="tab-value">48 mo</div>
+  </div>
+
+  <div class="tab" data-tab="cashflow">
+    <div class="tab-left">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M8 14h2M14 14h2"/></svg>
+      </div>
+      <div class="tab-text">
+        <div class="tab-name">Cash Flow</div>
+        <div class="tab-sub">monthly calendar</div>
+      </div>
+    </div>
+    <div class="tab-value">$8K<sup>net</sup></div>
+  </div>
+</div>
+
+<!-- ============== MAIN ============== -->
+<div class="main-grid">
+  <div>
+
+    <!-- ============== TAB 1: PIPELINE ============== -->
+    <div class="tab-content active" id="content-pipeline">
+
+      <div class="cards-grid">
+
+        <!-- TOP 3 cards: ISO / Management Consulting / Accredited Training -->
+        <div class="card stream-summary-card" id="streamCard-iso">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="card-title-icon" style="color:var(--hac-red)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 12l2 2 4-4"/></svg></span>
+              ISO Consulting
+            </div>
+            <div class="card-link" onclick="openStreamModal('iso')" title="View ISO pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+          </div>
+          <div class="card-sub">Forward pipeline · weighted value</div>
+          <div class="card-value"><span id="iso-value">—</span><span class="delta" id="iso-share" style="background:var(--hac-red-soft);color:var(--hac-red);">—</span></div>
+          <div class="split-metrics" style="margin-top:14px;">
+            <div class="split-cell navy">
+              <div class="split-label">Weighted</div>
+              <div class="split-value" id="iso-weighted">—</div>
+              <div class="split-meta" id="iso-scenario">base case</div>
+            </div>
+            <div class="split-cell red">
+              <div class="split-label">Gross pipeline</div>
+              <div class="split-value" id="iso-gross">—</div>
+              <div class="split-meta" id="iso-opps">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stream-summary-card" id="streamCard-mgmt">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="card-title-icon" style="color:var(--hac-blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+              Management Consulting
+            </div>
+            <div class="card-link" onclick="openStreamModal('mgmt')" title="View Management Consulting pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+          </div>
+          <div class="card-sub">Forward pipeline · weighted value</div>
+          <div class="card-value"><span id="mgmt-value">—</span><span class="delta neutral" id="mgmt-share" style="background:rgba(32,133,224,0.1);color:var(--hac-blue);">—</span></div>
+          <div class="split-metrics" style="margin-top:14px;">
+            <div class="split-cell navy">
+              <div class="split-label">Weighted</div>
+              <div class="split-value" id="mgmt-weighted">—</div>
+              <div class="split-meta" id="mgmt-scenario">base case</div>
+            </div>
+            <div class="split-cell red">
+              <div class="split-label">Gross pipeline</div>
+              <div class="split-value" id="mgmt-gross">—</div>
+              <div class="split-meta" id="mgmt-opps">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stream-summary-card" id="streamCard-training">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="card-title-icon" style="color:var(--hac-navy)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+              Accredited Training
+            </div>
+            <div class="card-link" onclick="openStreamModal('training')" title="View Training pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+          </div>
+          <div class="card-sub">Forward pipeline · weighted value</div>
+          <div class="card-value"><span id="training-value">—</span><span class="delta" id="training-share" style="background:rgba(42,46,58,0.08);color:var(--hac-navy);">—</span></div>
+          <div class="split-metrics" style="margin-top:14px;">
+            <div class="split-cell navy">
+              <div class="split-label">Weighted</div>
+              <div class="split-value" id="training-weighted">—</div>
+              <div class="split-meta" id="training-scenario">base case</div>
+            </div>
+            <div class="split-cell red">
+              <div class="split-label">Gross pipeline</div>
+              <div class="split-value" id="training-gross">—</div>
+              <div class="split-meta" id="training-opps">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============== FORWARD PIPELINE FUNNEL (ribbon, dark) ============== -->
+        <div class="funnel-dark-card" data-active="base">
+          <div class="funnel-dark-head">
+            <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+              <div class="funnel-dark-title-block">
+                <div class="funnel-dark-title">Forward pipeline funnel</div>
+                <div class="funnel-dark-sub" id="funnelSubLabel">Next 12 months · ordered by closing certainty</div>
+              </div>
+              <div class="scenario-pills" id="horizonPills">
+                <button class="scenario-pill" data-horizon="1m">1m</button>
+                <button class="scenario-pill" data-horizon="3m">3m</button>
+                <button class="scenario-pill" data-horizon="6m">6m</button>
+                <button class="scenario-pill active" data-horizon="12m">12m</button>
+                <button class="scenario-pill" data-horizon="fye">FY End</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+              <div class="scenario-pills" id="scenarioPills">
+                <button class="scenario-pill" data-scenario="bull">Bull</button>
+                <button class="scenario-pill active" data-scenario="base">Base</button>
+                <button class="scenario-pill" data-scenario="bear">Bear</button>
+              </div>
+              <div id="shadowLegend" style="display:flex;gap:12px;font-size:10px;color:rgba(255,255,255,0.40);align-items:center;">
+                <span id="shadowGhostBull" style="display:flex;align-items:center;gap:5px;">
+                  <span style="width:22px;height:2px;background:rgba(255,255,255,0.45);border-radius:2px;display:inline-block;"></span>bull
+                </span>
+                <span id="shadowGhostBase" style="display:none;align-items:center;gap:5px;">
+                  <span style="width:22px;height:2px;background:rgba(255,255,255,0.30);border-radius:2px;display:inline-block;"></span>base
+                </span>
+                <span id="shadowGhostBear" style="display:flex;align-items:center;gap:5px;">
+                  <span style="width:22px;height:2px;background:rgba(255,255,255,0.28);border-radius:2px;display:inline-block;"></span>bear
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columns container: hover highlights span both the header row and the chart -->
+          <div class="funnel-body" id="funnelBody">
+            <!-- JS-injected column highlight divs sit here, behind everything -->
+            <div class="funnel-col-highlights" id="funnelColHighlights"></div>
+
+            <!-- stage headers (JS-rendered, selectable) -->
+            <div class="funnel-stages" id="funnelStages"></div>
+
+            <!-- the funnel ribbon (JS-rendered SVG segments) -->
+            <div class="funnel-wrap" id="funnelWrap">
+              <svg class="funnel-svg" id="funnelSvg" viewBox="0 0 1200 320" preserveAspectRatio="none"></svg>
+              <!-- floating Insight button -->
+              <button class="funnel-insight-btn" id="funnelInsightBtn" type="button">
+                <span>Insight</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============== BANKED vs INVOICED block ============== -->
+        <div class="bvi-card">
+          <div class="bvi-head">
+            <div class="bvi-title-block">
+              <div class="bvi-title">Banked vs Invoiced · FY 2026</div>
+              <div class="bvi-sub">Cash received against issued invoices · calendar year</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div class="bvi-legend">
+                <div class="bvi-legend-item">
+                  <span class="bvi-legend-swatch banked"></span>
+                  <span>Banked</span>
+                </div>
+                <div class="bvi-legend-item">
+                  <span class="bvi-legend-swatch invoiced"></span>
+                  <span>Invoiced</span>
+                </div>
+              </div>
+              <button class="bvi-show-more">Show More</button>
+            </div>
+          </div>
+
+          <div class="bvi-chart-wrap">
+            <svg class="bvi-svg" viewBox="0 0 1200 180" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="bankedGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ed1c24" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#ed1c24" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+
+              <!-- BANKED line (solid red, with subtle area fill) -->
+              <!-- 12 monthly data points (jan-dec 2026), made wavy/squiggly with cubic bezier -->
+              <path
+                d="M 50 130
+                   C 90 125 110 100 150 110
+                   C 190 120 210 105 250 95
+                   C 290 88 310 105 350 100
+                   C 390 95 410 80 450 75
+                   C 490 72 510 90 550 85
+                   C 590 80 600 70 600 70
+                   L 600 70
+                   C 640 75 660 60 700 55
+                   C 740 50 760 70 800 65
+                   C 840 60 860 45 900 50
+                   C 940 55 960 35 1000 30
+                   C 1040 25 1060 45 1100 40
+                   L 1100 180 L 50 180 Z"
+                fill="url(#bankedGrad)" />
+
+              <path
+                d="M 50 130
+                   C 90 125 110 100 150 110
+                   C 190 120 210 105 250 95
+                   C 290 88 310 105 350 100
+                   C 390 95 410 80 450 75
+                   C 490 72 510 90 550 85
+                   C 590 80 600 70 600 70"
+                fill="none" stroke="#ed1c24" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Banked projected (lighter / dashed forward) -->
+              <path
+                d="M 600 70
+                   C 640 75 660 60 700 55
+                   C 740 50 760 70 800 65
+                   C 840 60 860 45 900 50
+                   C 940 55 960 35 1000 30
+                   C 1040 25 1060 45 1100 40"
+                fill="none" stroke="#ed1c24" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                stroke-dasharray="2 4" opacity="0.5" />
+
+              <!-- INVOICED line (dashed, charcoal, sits slightly above banked) -->
+              <path
+                d="M 50 115
+                   C 90 108 110 90 150 95
+                   C 190 100 210 88 250 80
+                   C 290 72 310 88 350 82
+                   C 390 75 410 65 450 60
+                   C 490 55 510 75 550 70
+                   C 590 65 600 55 600 55
+                   C 640 58 660 45 700 42
+                   C 740 38 760 55 800 50
+                   C 840 45 860 32 900 35
+                   C 940 38 960 22 1000 18
+                   C 1040 14 1060 32 1100 28"
+                fill="none" stroke="#2a2e3a" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"
+                stroke-dasharray="1 5" opacity="0.55" />
+
+              <!-- Current month indicator dot on banked line at Jun (x=550 in this scale) -->
+              <circle cx="600" cy="70" r="4" fill="#ed1c24" />
+              <circle cx="600" cy="70" r="8" fill="#ed1c24" opacity="0.2" />
+            </svg>
+
+            <!-- Floating tooltip pinned to current month -->
+            <div class="bvi-tooltip">
+              <div class="bvi-tip">$ 80,120 invoiced</div>
+              <div class="bvi-tip dark">$ 0 banked</div>
+            </div>
+            <div class="bvi-tip-line"></div>
+          </div>
+
+          <!-- Month pills -->
+          <div class="bvi-months">
+            <span class="bvi-month-pill">jan</span>
+            <span class="bvi-month-pill">feb</span>
+            <span class="bvi-month-pill">mar</span>
+            <span class="bvi-month-pill">apr</span>
+            <span class="bvi-month-pill">may</span>
+            <span class="bvi-month-pill active">jun</span>
+            <span class="bvi-month-pill">jul</span>
+            <span class="bvi-month-pill">aug</span>
+            <span class="bvi-month-pill">sep</span>
+            <span class="bvi-month-pill">oct</span>
+            <span class="bvi-month-pill">nov</span>
+            <span class="bvi-month-pill">dec</span>
+          </div>
+
+          <!-- Progress bar (image 4 style) -->
+          <div class="bvi-progress-block">
+            <div class="bvi-progress-head">
+              <div class="bvi-progress-label">FY 2026 revenue target · % complete</div>
+              <div class="bvi-progress-meta"><strong>27.2%</strong> banked · 6 mo elapsed of 12</div>
+            </div>
+            <div class="bvi-progress-bar">
+              <div class="bvi-progress-fill" style="width: 27.2%;">
+                <div class="bvi-progress-handle"></div>
+              </div>
+            </div>
+            <div class="bvi-progress-foot">
+              <div class="lhs">
+                <strong>$244,743</strong>
+                <span>of $900,000 FY target · banked YTD</span>
+              </div>
+              <div class="rhs">
+                Invoiced YTD $325K · 36% of target<br/>
+                Run-rate forecasts $650K at FYE
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============== Pipeline by service line (kept) ============== -->
+        <div class="card full">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/></svg></span>
+              Pipeline by service line
+            </div>
+            <div style="font-size: 11px; color: var(--ink-mid); font-weight: 300;">Weighted $378K total</div>
+          </div>
+          <div class="card-sub">ISO dominates · Strategy pipeline emerging</div>
+          <div class="stream-bar">
+            <div class="stream-seg iso" style="flex: 69;">69%</div>
+            <div class="stream-seg strategy" style="flex: 31;">31%</div>
+            <div class="stream-seg training" style="flex: 0;"></div>
+          </div>
+          <div class="stream-legend">
+            <div class="stream-legend-item">
+              <span class="legend-dot iso"></span>
+              <span>ISO Consulting · <strong>$261K</strong> · 127 opps</span>
+            </div>
+            <div class="stream-legend-item">
+              <span class="legend-dot strategy"></span>
+              <span>Management Consulting · <strong>$117K</strong> · 7 opps</span>
+            </div>
+            <div class="stream-legend-item">
+              <span class="legend-dot training"></span>
+              <span>Training · <strong>$0</strong> · no active proposals</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============== TAB 2: REVENUE ============== -->
+    <div class="tab-content" id="content-revenue">
+      <div class="cards-grid">
+        <div class="card wide">
+          <div class="card-head">
+            <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/></svg></span>Revenue vs target · FY 2026</div>
+            <div class="card-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+          </div>
+          <div class="card-sub">Last sync · 10 min ago</div>
+          <div class="card-value">$245K <span class="unit">/ $900K target</span><span class="delta">▲ 27% banked</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width: 27.2%"></div></div>
+          <div class="progress-meta">
+            <span>YTD pace expects <strong style="color: var(--ink);">$650K</strong> by FYE → on track</span>
+            <span>6 mo elapsed of 12</span>
+          </div>
+          <div class="stacked-bars" id="stackedBars"></div>
+          <div class="stack-labels" id="stackLabels"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Run-rate</div></div>
+          <div class="card-sub">Annualised at current pace</div>
+          <div class="card-value">$650K<span class="delta">−28% vs target</span></div>
+          <div class="split-metrics">
+            <div class="split-cell red"><div class="split-label">Per month</div><div class="split-value">$54.1K</div></div>
+            <div class="split-cell blue"><div class="split-label">Best month</div><div class="split-value">$93K</div><div class="split-meta">Feb '26</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="10" r="2.5"/></svg></span>Top client share</div></div>
+          <div class="card-sub">Concentration risk · top 5</div>
+          <div class="card-value">35%<span class="delta">diversified</span></div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 300;">
+            <div style="display: flex; justify-content: space-between;"><span>SADAFCO</span><strong>11%</strong></div>
+            <div style="display: flex; justify-content: space-between;"><span>Panda Retail</span><strong>10%</strong></div>
+            <div style="display: flex; justify-content: space-between;"><span>Beverages & Bottling</span><strong>5%</strong></div>
+            <div style="display: flex; justify-content: space-between;"><span>Al-Mutlaq Refrigeration</span><strong>5%</strong></div>
+            <div style="display: flex; justify-content: space-between;"><span>Saudi Architects</span><strong>5%</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg></span>Average deal</div></div>
+          <div class="card-sub">By stream · last 12 mo</div>
+          <div class="card-value">$5.4K<span class="delta">ISO avg deal</span></div>
+          <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; font-weight: 300;">
+            <div style="display: flex; justify-content: space-between;"><span><span class="indicator ind-red"></span> ISO (per client)</span><strong>$5.4K</strong></div>
+            <div style="display: flex; justify-content: space-between;"><span><span class="indicator ind-blue"></span> Strategy (MPG)</span><strong>$2.7K/mo</strong></div>
+            <div style="display: flex; justify-content: space-between;"><span><span class="indicator ind-navy"></span> Training</span><strong>—</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M5 9h14M5 15h14"/></svg></span>Strategy line bet</div></div>
+          <div class="card-sub">% of revenue from Strategy stream</div>
+          <div class="card-value" style="color: var(--hac-blue);">2%<span class="delta neutral">▲ from 0% last yr</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width: 2%; background: linear-gradient(90deg, var(--hac-blue), var(--hac-blue-dark));"></div></div>
+          <div class="progress-meta">
+            <span>Target by FY27: <strong style="color: var(--hac-blue);">35%</strong></span>
+            <span>MPG retainer is the only live contract</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============== TAB 3: RUNWAY ============== -->
+    <div class="tab-content" id="content-runway">
+      <div class="cards-grid">
+        <div class="scenario-card">
+          <div class="scenario-title">Conservative</div>
+          <div class="scenario-months" id="runwayCons">40<span class="unit">months</span></div>
+          <div class="scenario-bar"><div class="scenario-fill cons" style="width: 25%"></div></div>
+          <div class="scenario-meta"><strong>$80K</strong> available · AR only, no new wins.<br/>Cash on hand not recorded.</div>
+        </div>
+        <div class="scenario-card base">
+          <div class="scenario-title">Base case</div>
+          <div class="scenario-months" id="runwayBase">48<span class="unit">months</span></div>
+          <div class="scenario-bar"><div class="scenario-fill base" style="width: 30%"></div></div>
+          <div class="scenario-meta"><strong>$96K</strong> available · AR + MPG contracted retainer.<br/>Most realistic plan.</div>
+        </div>
+        <div class="scenario-card">
+          <div class="scenario-title">Optimistic</div>
+          <div class="scenario-months" id="runwayOpt">160<span class="unit">months</span></div>
+          <div class="scenario-bar"><div class="scenario-fill opt" style="width: 100%"></div></div>
+          <div class="scenario-meta"><strong>$319K</strong> available · adds weighted proposals.<br/>Requires BD execution.</div>
+        </div>
+      </div>
+      <div class="runway-grid" style="margin-top: 14px;">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14.5 19c0-2 1.5-3.5 3.5-3.5s3.5 1.5 3.5 3.5"/></svg></span>Team builder · Egypt hires</div>
+            <div style="font-size: 11px; color: var(--ink-soft); font-weight: 300;">monthly cost · loaded</div>
+          </div>
+          <div class="card-sub">Adjust headcount to see runway change live</div>
+          <div style="margin-top: 12px;">
+            <div class="team-row">
+              <div class="team-info"><div><div class="team-role">Sr. Associate</div><div class="team-salary">$1,500/mo loaded</div></div></div>
+              <div class="team-counter"><button class="counter-btn" onclick="adjustTeam('sr', -1)">−</button><span class="counter-val" id="cnt-sr">0</span><button class="counter-btn" onclick="adjustTeam('sr', 1)">+</button></div>
+            </div>
+            <div class="team-row">
+              <div class="team-info"><div><div class="team-role">Associate</div><div class="team-salary">$1,000/mo loaded</div></div></div>
+              <div class="team-counter"><button class="counter-btn" onclick="adjustTeam('asc', -1)">−</button><span class="counter-val" id="cnt-asc">1</span><button class="counter-btn" onclick="adjustTeam('asc', 1)">+</button></div>
+            </div>
+            <div class="team-row">
+              <div class="team-info"><div><div class="team-role">Analyst</div><div class="team-salary">$500/mo loaded</div></div></div>
+              <div class="team-counter"><button class="counter-btn" onclick="adjustTeam('an', -1)">−</button><span class="counter-val" id="cnt-an">2</span><button class="counter-btn" onclick="adjustTeam('an', 1)">+</button></div>
+            </div>
+            <div class="cost-total">
+              <div><div class="cost-total-label">Total monthly burn</div><div style="font-size: 10px; color: var(--ink-soft); margin-top: 2px; font-weight: 300;">+ $5K one-off setup</div></div>
+              <div class="cost-total-val" id="burnTotal">$8,320</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 1 0 0 7h5a3.5 3.5 0 1 1 0 7H6"/></svg></span>Break-even target</div></div>
+          <div class="card-sub">Monthly revenue this team must add</div>
+          <div class="card-value" style="color: var(--hac-red);" id="breakeven">$8.3K<span class="unit">/mo</span></div>
+          <div style="font-size: 11.5px; color: var(--ink-mid); line-height: 1.6; margin-top: 6px; font-weight: 300;">
+            For the new hires to be self-funded within <strong>6 months</strong>, they need to originate or deliver <strong id="bevAnnual">$100K</strong> in net new annual revenue.
+          </div>
+          <div style="margin-top: 16px; padding: 12px 14px; background: var(--bg-tint); border-radius: var(--radius-sm); font-size: 11px; color: var(--ink-mid); line-height: 1.5; font-weight: 300;">
+            <strong style="color: var(--ink); font-weight: 500;">Discipline check</strong><br/>
+            Current pipeline (50–70% bucket alone) already covers this — but timing matters. First 4 months are the carry burden.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============== TAB 4: CASH FLOW ============== -->
+    <div class="tab-content" id="content-cashflow">
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12l7-7 7 7"/></svg></span>Cash in</div></div>
+          <div class="card-sub">Next 90 days · expected</div>
+          <div class="card-value" style="color: var(--hac-red);">$8K<span class="delta">3 events</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5M5 12l7 7 7-7"/></svg></span>Cash out</div></div>
+          <div class="card-sub">Next 90 days · committed</div>
+          <div class="card-value" style="color: var(--hac-navy);">$0<span class="delta down">no outflows logged</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/></svg></span>Net position</div></div>
+          <div class="card-sub">90 day net</div>
+          <div class="card-value">+$8K<span class="delta">▲ MPG retainer</span></div>
+        </div>
+        <div class="card full">
+          <div class="card-head">
+            <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>12-month cash flow · net by month</div>
+            <div style="display: flex; gap: 14px; font-size: 11px; color: var(--ink-mid); font-weight: 300;">
+              <span><span class="indicator ind-red"></span> Net positive</span>
+              <span><span class="indicator ind-navy"></span> Net negative</span>
+            </div>
+          </div>
+          <div class="card-sub">Cash in (expected) minus cash out (committed + proposed team) · per month</div>
+          <div class="cashflow-chart">
+            <div class="cf-axis"></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 28%"></div><div class="cf-month-label">Jun</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 12%"></div><div class="cf-month-label">Jul</div></div>
+            <div class="cf-month"><div class="cf-neg" style="height: 8%"></div><div class="cf-month-label">Aug</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 38%"></div><div class="cf-month-label">Sep</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 24%"></div><div class="cf-month-label">Oct</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 18%"></div><div class="cf-month-label">Nov</div></div>
+            <div class="cf-month fy-mark"><div class="cf-pos" style="height: 44%"></div><div class="cf-month-label">Dec</div></div>
+            <div class="cf-month"><div class="cf-neg" style="height: 14%"></div><div class="cf-month-label">Jan</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 32%"></div><div class="cf-month-label">Feb</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 28%"></div><div class="cf-month-label">Mar</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 22%"></div><div class="cf-month-label">Apr</div></div>
+            <div class="cf-month"><div class="cf-pos" style="height: 16%"></div><div class="cf-month-label">May</div></div>
+          </div>
+        </div>
+        <div class="card full">
+          <div class="card-head">
+            <div class="card-title"><span class="card-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M8 3v4M16 3v4"/></svg></span>Upcoming events · 60 days</div>
+            <div style="font-size: 11px; color: var(--ink-soft); font-weight: 300;">Sorted by date</div>
+          </div>
+          <div class="cf-events">
+            <div class="cf-event">
+              <div class="cf-event-left"><span class="cf-event-dot in"></span><div><div class="cf-event-name">MPG · Strategic transformation retainer — Month 3</div><div class="cf-event-date">Jul 07 · Strategy & Management</div></div></div>
+              <div class="cf-event-val in">+$2.7K</div>
+            </div>
+            <div class="cf-event">
+              <div class="cf-event-left"><span class="cf-event-dot in"></span><div><div class="cf-event-name">MPG · Strategic transformation retainer — Month 4</div><div class="cf-event-date">Aug 07 · Strategy & Management</div></div></div>
+              <div class="cf-event-val in">+$2.7K</div>
+            </div>
+            <div class="cf-event">
+              <div class="cf-event-left"><span class="cf-event-dot in"></span><div><div class="cf-event-name">MPG · Strategic transformation retainer — Month 5</div><div class="cf-event-date">Sep 07 · Strategy & Management</div></div></div>
+              <div class="cf-event-val in">+$2.7K</div>
+            </div>
+            <div class="cf-event">
+              <div class="cf-event-left"><span class="cf-event-dot in"></span><div><div class="cf-event-name">MPG · Strategic transformation retainer — Month 6</div><div class="cf-event-date">Oct 07 · Strategy & Management</div></div></div>
+              <div class="cf-event-val in">+$2.7K</div>
+            </div>
+            <div class="cf-event">
+              <div class="cf-event-left"><span class="cf-event-dot in"></span><div><div class="cf-event-name">MPG · Strategic transformation retainer — Month 7</div><div class="cf-event-date">Nov 07 · Strategy & Management</div></div></div>
+              <div class="cf-event-val in">+$2.7K</div>
+            </div>
+            <div class="cf-event">
+              <div class="cf-event-left"><span class="cf-event-dot in"></span><div><div class="cf-event-name">MPG · Strategic transformation retainer — Month 8 (final)</div><div class="cf-event-date">Dec 07 · Strategy & Management</div></div></div>
+              <div class="cf-event-val in">+$2.7K</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- AI ASSISTANT (right column) -->
+  <div class="ai-panel">
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-spark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7L22 11l-7 3 1 8-4-4-4 4 1-8-7-3 7.5-2z"/></svg></span><span>HAC Co-pilot</span></div>
+      <div class="card-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></div>
+    </div>
+    <div class="ai-suggests">
+      <div class="ai-suggest" onclick="askAI(&quot;What's our weighted pipe?&quot;)"><span>What's our weighted pipe?</span><span class="plus">+</span></div>
+      <div class="ai-suggest" onclick="askAI(&quot;Which clients are 80%+ probability?&quot;)"><span>Which clients are 80%+ likely?</span><span class="plus">+</span></div>
+      <div class="ai-suggest" onclick="askAI(&quot;Can I afford to hire 4 people?&quot;)"><span>Can I afford 4 hires?</span><span class="plus">+</span></div>
+    </div>
+    <div class="ai-conversation" id="aiConvo">
+      <div class="ai-msg">
+        <div class="ai-avatar bot">H</div>
+        <div><div class="ai-msg-meta">Co-pilot · 09:15</div>
+          <div class="ai-bubble">Morning Abdullah. Dashboard loaded with real data from your Excel. <strong>$80K in June AR still outstanding</strong> — all invoiced in the last 30 days. MPG retainer running Jul–Dec at $2,700/mo. King Abdulaziz Library ($81K) moved to dormant after 120 days with no response.</div>
+        </div>
+      </div>
+      <div class="ai-msg user">
+        <div class="ai-avatar">AM</div>
+        <div><div class="ai-msg-meta" style="text-align: right;">You · 09:16</div>
+          <div class="ai-bubble">Yes, and show me only Strategy stream.</div>
+        </div>
+      </div>
+      <div class="ai-msg">
+        <div class="ai-avatar bot">H</div>
+        <div><div class="ai-msg-meta">Co-pilot · 09:16</div>
+          <div class="ai-bubble">Management Consulting weighted pipe: <strong>$117K</strong>. MPG contracted ($16K) is your only certainty. King Abdulaziz Library ($81K) is now dormant — 120d no response. Next biggest proposal: Al Diyafa Co. ($100K).</div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-models">
+      <span class="ai-model active">Sonnet 4.6</span>
+      <span class="ai-model">Excel</span>
+      <span class="ai-model">CRM</span>
+      <span class="ai-model">Drive</span>
+    </div>
+    <div class="ai-input">
+      <input type="text" placeholder="Ask about your pipe…" />
+      <button class="ai-send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer-strip">
+  <div class="footer-left">
+    <span>HAC Financial Cockpit · v1 · live data</span>
+    <span class="footer-dot"></span>
+    <span>Data source · HAC_Dashboard_Data_3.xlsx · updated Jun 19 2026</span>
+    <span class="footer-dot"></span>
+    <span>Visible to: Abdullah Madany, Hesham Abbas Medany</span>
+  </div>
+  <div><span>Confidential — internal only</span></div>
+</div>
+
+<!-- ============== FUNNEL INSIGHT MODAL ============== -->
+<!-- ============== STREAM PIPELINE MODAL ============== -->
+<div class="insight-overlay" id="streamOverlay">
+  <div class="insight-modal stream-modal" role="dialog" aria-modal="true" style="width:min(1200px,100%);max-height:92vh;">
+    <div class="insight-modal-head">
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;flex:1;">
+        <div>
+          <div class="insight-modal-eyebrow"><span class="dot" id="streamModalDot"></span><span id="streamModalEyebrow">Service line pipeline</span></div>
+          <div class="insight-modal-title" id="streamModalTitle">—</div>
+        </div>
+        <div class="scenario-pills" id="streamHorizonPills" style="margin-left:auto;">
+          <button class="scenario-pill" data-horizon="1m">1m</button>
+          <button class="scenario-pill" data-horizon="3m">3m</button>
+          <button class="scenario-pill" data-horizon="6m">6m</button>
+          <button class="scenario-pill active" data-horizon="12m">12m</button>
+          <button class="scenario-pill" data-horizon="fye">FY End</button>
+        </div>
+        <div class="scenario-pills" id="streamScenarioPills">
+          <button class="scenario-pill" data-scenario="bull">Bull</button>
+          <button class="scenario-pill active" data-scenario="base">Base</button>
+          <button class="scenario-pill" data-scenario="bear">Bear</button>
+        </div>
+      </div>
+      <button class="insight-close" id="streamClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <!-- Funnel figures row -->
+    <div class="insight-figures" id="streamFigures" style="grid-template-columns:repeat(3,1fr);"></div>
+    <!-- Funnel body: col-bg highlights + stage headers + SVG ribbon -->
+    <div style="padding:0 32px;margin-top:0;">
+      <div style="background:var(--hac-navy);border-radius:var(--radius-md);overflow:hidden;position:relative;">
+        <!-- shadow legend -->
+        <div id="streamShadowLegend" style="display:flex;gap:12px;font-size:10px;color:rgba(255,255,255,0.40);align-items:center;padding:10px 14px 0;justify-content:flex-end;">
+          <span id="streamGhostBull" style="display:flex;align-items:center;gap:5px;"><span style="width:22px;height:2px;background:rgba(255,255,255,0.45);border-radius:2px;display:inline-block;"></span>bull</span>
+          <span id="streamGhostBase" style="display:none;align-items:center;gap:5px;"><span style="width:22px;height:2px;background:rgba(255,255,255,0.30);border-radius:2px;display:inline-block;"></span>base</span>
+          <span id="streamGhostBear" style="display:flex;align-items:center;gap:5px;"><span style="width:22px;height:2px;background:rgba(255,255,255,0.28);border-radius:2px;display:inline-block;"></span>bear</span>
+        </div>
+        <div class="funnel-body" id="streamFunnelBody">
+          <div class="funnel-col-highlights" id="streamFunnelColHighlights"></div>
+          <div class="funnel-stages" id="streamFunnelStages"></div>
+          <div class="funnel-wrap" id="streamFunnelWrap">
+            <svg class="funnel-svg" id="streamFunnelSvg" viewBox="0 0 1200 320" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Insight table (shown when stage selected) -->
+    <div id="streamInsightSection" style="display:none;padding:0 32px 32px;">
+      <div style="display:flex;align-items:center;gap:8px;padding:20px 0 14px;">
+        <div class="insight-modal-eyebrow" style="margin:0;"><span class="dot" id="streamInsightDot" style="width:8px;height:8px;border-radius:50%;display:inline-block;"></span><span id="streamInsightStageLabel" style="font-size:11px;color:var(--ink-soft);font-weight:400;text-transform:uppercase;letter-spacing:0.04em;"></span></div>
+        <span style="flex:1;"></span>
+        <span style="font-size:10.5px;color:var(--ink-soft);font-weight:400;">Sort by</span>
+        <button class="insight-sort-btn active" data-sort="checkin" id="streamSortCheckin">Last check-in</button>
+        <button class="insight-sort-btn" data-sort="rev" id="streamSortRev">Projected rev.</button>
+      </div>
+      <div class="insight-table-wrap" style="overflow-y:auto;max-height:300px;padding:0;">
+        <table class="insight-table">
+          <thead>
+            <tr>
+              <th>Client</th>
+              <th>Project</th>
+              <th>HAC consultant</th>
+              <th class="stream-insight-th-sortable" data-sort="rev">Projected rev. <span class="sort-arrow">↕</span></th>
+              <th class="stream-insight-th-sortable" data-sort="checkin">Last check-in <span class="sort-arrow">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="streamInsightTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div style="height:12px;"></div>
+  </div>
+</div>
+
+<div class="insight-overlay" id="insightOverlay">
+  <div class="insight-modal" role="dialog" aria-modal="true">
+    <div class="insight-modal-head">
+      <div>
+        <div class="insight-modal-eyebrow"><span class="dot" id="insightDot"></span><span id="insightEyebrow">Pipeline stage</span></div>
+        <div class="insight-modal-title" id="insightTitle">Stage</div>
+      </div>
+      <button class="insight-close" id="insightClose" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="insight-figures">
+      <div class="insight-figure red">
+        <div class="insight-figure-label">Number of clients</div>
+        <div class="insight-figure-value" id="insightClients">—</div>
+        <div class="insight-figure-meta" id="insightClientsMeta"></div>
+      </div>
+      <div class="insight-figure blue">
+        <div class="insight-figure-label">Expected revenue · weighted</div>
+        <div class="insight-figure-value" id="insightRevenue">—</div>
+        <div class="insight-figure-meta" id="insightRevenueMeta"></div>
+      </div>
+    </div>
+    <div class="insight-table-wrap">
+      <div style="display:flex;align-items:center;gap:8px;padding:0 0 16px 0;">
+        <span style="font-size:10.5px;color:var(--ink-soft);font-weight:400;">Sort by</span>
+        <button class="insight-sort-btn active" data-sort="checkin">Last check-in</button>
+        <button class="insight-sort-btn" data-sort="rev">Projected rev.</button>
+      </div>
+      <table class="insight-table">
+        <thead>
+          <tr>
+            <th>Client</th>
+            <th>Project</th>
+            <th>HAC consultant</th>
+            <th class="insight-th-sortable" data-sort="rev">Projected rev. <span class="sort-arrow">↕</span></th>
+            <th class="insight-th-sortable" data-sort="checkin">Last check-in <span class="sort-arrow">↕</span></th>
+          </tr>
+        </thead>
+        <tbody id="insightTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ============= TABS ============= */
+  const tabs = document.querySelectorAll('.tab');
+  const contents = document.querySelectorAll('.tab-content');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.tab;
+      tabs.forEach(t => t.classList.remove('active'));
+      contents.forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('content-' + target).classList.add('active');
+    });
+  });
+
+  /* ============= STREAM FILTER ============= */
+  const streamBtn = document.getElementById('streamFilter');
+  const streamMenu = document.getElementById('streamMenu');
+  const streamLabel = document.getElementById('streamLabel');
+  streamBtn.addEventListener('click', e => { e.stopPropagation(); streamMenu.classList.toggle('show'); });
+  document.addEventListener('click', () => streamMenu.classList.remove('show'));
+  document.querySelectorAll('.dropdown-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      document.querySelectorAll('.dropdown-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      streamBtn.dataset.stream = item.dataset.value;
+      streamLabel.textContent = item.dataset.label;
+      streamMenu.classList.remove('show');
+    });
+  });
+
+  /* ============= FORWARD PIPELINE FUNNEL ============= */
+  const STAGE_COLORS = {
+    contracted: '#ed1c24',
+    existing:   '#d4202f',
+    proposal:   '#b5121f',
+    meetings:   '#7e3a6e',
+    dormant:    '#3f5aa6',
+    lost:       '#2085e0'
+  };
+
+  // Scenario multipliers — applied to all stages EXCEPT 'contracted' (those are fixed).
+  const SCENARIO_MULT = { bull: 1.25, base: 1.0, bear: 0.72 };
+
+  // Today = 2026-06-19. Key horizon dates.
+  const TODAY = new Date('2026-06-19');
+  const FY_END = new Date('2026-12-31');
+
+  // Pipeline data.
+  //
+  // For retainer/installment deals the revenue is split into individual payments,
+  // each with its own paymentDate. filteredClients() sums only payments whose
+  // paymentDate falls within the horizon window — this gives correct pro-rata
+  // values as the timeline toggle changes.
+  //
+  // MPG contracted retainer: 8 × $2,700/mo.
+  //   Months 1-2 (May & Jun 2026) are already collected → in Revenue, not Pipeline.
+  //   Remaining pipeline: months 3-8 = Jul–Dec 2026.
+  //
+  // MPG potential extension: ~$2,700/mo × 12, starting Jan 2027.
+  //   No agreement yet. Shows zero for 1m/3m/6m (all < Jan 2027 cutoff).
+  //   12m window (cutoff Jun 2027) captures Jan–Jun 2027 = 6 payments = $16,200.
+  //   FY End (cutoff Dec 2026) captures 0 payments = $0.
+
+  // Helper: expand a deal with installments into a flat client entry with rev = sum of
+  // payments within the current horizon. Used by filteredClients() below.
+  // Each installment: { paymentDate: 'YYYY-MM-DD', amount: number }
+  const FUNNEL_DATA = [
+    {
+      key: 'contracted', label: 'Contracted', meta: '1 contract',
+      clients: [
+        {
+          client: 'Modern Plast Group (MPG)',
+          project: 'Strategic Business Transformation retainer · months 3–8 of 8',
+          contact: '—', consultant: 'Abdullah Madany', checkinDays: 11, stream: 'mgmt',
+          // Each remaining payment has its own date — filter counts only those in window
+          installments: [
+            { paymentDate: '2026-07-07', amount: 2700 },
+            { paymentDate: '2026-08-07', amount: 2700 },
+            { paymentDate: '2026-09-07', amount: 2700 },
+            { paymentDate: '2026-10-07', amount: 2700 },
+            { paymentDate: '2026-11-07', amount: 2700 },
+            { paymentDate: '2026-12-07', amount: 2700 },
+          ]
+        }
+      ]
+    },
+    {
+      key: 'existing', label: 'Existing client', meta: '1 potential extension',
+      clients: [
+        {
+          client: 'Modern Plast Group (MPG)',
+          project: 'Implementation-phase extension (potential) · ~$2,700/mo × 12 · Jan–Dec 2027',
+          contact: '—', consultant: 'Abdullah Madany', checkinDays: 11, stream: 'mgmt',
+          // Starts Jan 2027 — none fall within FY End or <6m window
+          installments: [
+            { paymentDate: '2027-01-07', amount: 2700 },
+            { paymentDate: '2027-02-07', amount: 2700 },
+            { paymentDate: '2027-03-07', amount: 2700 },
+            { paymentDate: '2027-04-07', amount: 2700 },
+            { paymentDate: '2027-05-07', amount: 2700 },
+            { paymentDate: '2027-06-07', amount: 2700 },
+            { paymentDate: '2027-07-07', amount: 2700 },
+            { paymentDate: '2027-08-07', amount: 2700 },
+            { paymentDate: '2027-09-07', amount: 2700 },
+            { paymentDate: '2027-10-07', amount: 2700 },
+            { paymentDate: '2027-11-07', amount: 2700 },
+            { paymentDate: '2027-12-07', amount: 2700 },
+          ]
+        }
+      ]
+    },
+    {
+      key: 'proposal', label: 'Proposal sent', meta: '13 active proposals',
+      clients: [
+        { client: 'Bahrain Ministry of Youth Affairs', project: 'Youth City 2030 Impact & Experience Evaluation', contact: '—', consultant: 'Abdullah Madany', rev: 44421, checkinDays: 29, closeDate: '2026-07-15', stream: 'mgmt' },
+        { client: 'Al Diyafa Co. (Bid Fresh)', project: 'Multi-standard ISO proposal (bundle)', contact: '—', consultant: 'Hesham Abbas', rev: 100235, checkinDays: 37, closeDate: '2026-07-15', stream: 'iso' },
+        { client: 'ALFATH ALALAMIYAH', project: 'ISO 9001 / 14001 / 45001 Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 20292, checkinDays: 11, closeDate: '2026-07-31', stream: 'iso' },
+        { client: 'MAMOUL DREAM COMPANY', project: 'ISO Certification', contact: '—', consultant: 'Hesham Abbas', rev: 13260, checkinDays: 81, closeDate: '2027-01-15', stream: 'iso' },
+        { client: 'Al-Anaam Model City', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 11748, checkinDays: 24, closeDate: '2026-08-31', stream: 'iso' },
+        { client: 'FOREST EDGE COMPANY', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 15219, checkinDays: 37, closeDate: '2026-11-01', stream: 'iso' },
+        { client: 'Beekeepers Cooperative (Honey)', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 10342, checkinDays: 66, closeDate: '2027-02-01', stream: 'iso' },
+        { client: 'AMERICANA RESTAURANTS', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 2652, checkinDays: 71, closeDate: '2026-10-01', stream: 'iso' },
+        { client: 'Qitaf Al-Mustaqbal Food Industries', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 5073, checkinDays: 28, closeDate: '2026-09-15', stream: 'iso' },
+        { client: 'DELIXIA', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 3738, checkinDays: 51, closeDate: '2027-01-01', stream: 'iso' },
+        { client: 'Al-Salwa Meat Factory', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 5781, checkinDays: 59, closeDate: '2026-12-01', stream: 'iso' },
+        { client: 'Sarawat Printing & Publishing', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 13882, checkinDays: 43, closeDate: '2026-11-15', stream: 'iso' },
+        { client: 'ANA NINJA', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 3978, checkinDays: 78, closeDate: '2026-12-15', stream: 'iso' }
+      ]
+    },
+    {
+      key: 'meetings', label: 'In meetings', meta: '7 leads (no value set)',
+      clients: [
+        { client: 'MAFI', project: 'Optimization Engagement (scoping)', contact: '—', consultant: 'Abdullah Madany', rev: 0, checkinDays: 4, closeDate: '2026-09-01', stream: 'mgmt' },
+        { client: 'Aleffat Trading', project: 'Strategy Engagement — Poultry & feed inputs', contact: '—', consultant: 'Abdullah Madany', rev: 0, checkinDays: 35, closeDate: '2026-10-01', stream: 'mgmt' },
+        { client: 'EGYSWISS', project: 'Strategy Engagement — Meat & poultry processing, flour, pasta, milling, concentrate', contact: 'Fouad Abdul Hafez (CHRO)', consultant: 'Abdullah Madany', rev: 0, checkinDays: 0, closeDate: '2026-10-25', stream: 'mgmt' },
+        { client: 'Paste and Juice', project: 'Strategy Engagement — Concentrate & pulp', contact: 'Nemeen Amr (HR Director)', consultant: 'Abdullah Madany', rev: 0, checkinDays: 0, closeDate: '2026-10-28', stream: 'mgmt' },
+        { client: 'Tag Elmolouk', project: 'Strategy Engagement — Dr. Oetker & Cooks brands', contact: 'Inas Abdel Rahman (CEO)', consultant: 'Abdullah Madany', rev: 0, checkinDays: 0, closeDate: '2026-10-28', stream: 'mgmt' },
+        { client: 'BELCO', project: 'Strategy Engagement — Agriculture', contact: 'Eng. Mohamed Hassan (Director of Quality)', consultant: 'Abdullah Madany', rev: 0, checkinDays: 0, closeDate: '2026-11-28', stream: 'mgmt' },
+        { client: 'MANTRAC', project: 'Strategy Engagement — Heavy equipment / engineering & auto', contact: 'Nour Ashraf (Talent Acquisition Mgr.)', consultant: 'Abdullah Madany', rev: 0, checkinDays: 0, closeDate: '2026-11-28', stream: 'mgmt' }
+      ]
+    },
+    {
+      key: 'dormant', label: 'Dormant', meta: '88 cold leads',
+      clients: [
+        { client: 'King Abdulaziz Public Library', project: 'Institutional Transformation Program', contact: '—', consultant: 'Abdullah Madany', rev: 81702, checkinDays: 120, closeDate: '2026-10-15', stream: 'mgmt' },
+        { client: 'Abdullah bin Talib Co. (Shaheen)', project: 'ISO 14001, 45001, 9001 Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 19360, checkinDays: 86, closeDate: '2026-09-01', stream: 'iso' },
+        { client: 'Exhibition World Bahrain', project: 'Strategy Engagement (~3 meetings, no response since)', contact: '—', consultant: 'Abdullah Madany', rev: 0, checkinDays: 217, closeDate: '2027-03-01', stream: 'mgmt' },
+        { client: 'INNOVEST / International Amman', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 71604, checkinDays: 235, closeDate: '2027-06-01', stream: 'iso' },
+        { client: 'Center for Legal Studies & Research', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 45390, checkinDays: 122, closeDate: '2027-04-01', stream: 'iso' },
+        { client: 'Atyaf for Support Services (Red Crescent)', project: 'ISO 41001 Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 36465, checkinDays: 380, closeDate: '2027-08-01', stream: 'iso' },
+        { client: 'Saudi Asma Environmental Solutions', project: 'Food Inspection Services', contact: '—', consultant: 'Hesham Abbas', rev: 29370, checkinDays: 262, closeDate: '2027-03-01', stream: 'iso' },
+        { client: 'SARL EL IKHOUA MOKRANI (Algeria)', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 19000, checkinDays: 233, closeDate: '2026-12-01', stream: 'iso' },
+        { client: 'Manazel for Development & Marketing', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 17355, checkinDays: 266, closeDate: '2027-02-01', stream: 'iso' },
+        { client: 'ASAR ALTSEMIM Engineering Consultancy', project: 'ISO Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 15912, checkinDays: 260, closeDate: '2027-01-01', stream: 'iso' },
+        { client: 'AL FARIS FOOD INDUSTRIES', project: 'ISO 9001/14001/45001 Consultation', contact: '—', consultant: 'Hesham Abbas', rev: 14586, checkinDays: 204, closeDate: '2026-11-01', stream: 'iso' }
+      ]
+    },
+    {
+      key: 'lost', label: 'Lost', meta: '75 lost · historical log',
+      clients: [
+        { client: 'Al-Salman & Sons for Trading', project: 'ISO 22000 Consultation (lost)', contact: '—', consultant: 'Hesham Abbas', rev: 4005, checkinDays: 620, closeDate: '2025-01-01', stream: 'iso' },
+        { client: 'AL AMJAAD', project: 'BRC/BRCGS (lost)', contact: '—', consultant: 'Hesham Abbas', rev: 11934, checkinDays: 450, closeDate: '2025-03-01', stream: 'iso' },
+        { client: 'Bayan Herbs Co.', project: 'HACCP Consultation (lost)', contact: '—', consultant: 'Hesham Abbas', rev: 30438, checkinDays: 509, closeDate: '2025-02-01', stream: 'iso' },
+        { client: 'KKD commissary Kuwait', project: 'HACCP (lost)', contact: '—', consultant: 'Hesham Abbas', rev: 3182, checkinDays: 392, closeDate: '2025-05-01', stream: 'iso' },
+        { client: 'CIC Chemical Construction', project: 'Multi-standard ISO (lost)', contact: '—', consultant: 'Hesham Abbas', rev: 9345, checkinDays: 403, closeDate: '2025-04-01', stream: 'iso' }
+      ]
+    }
+  ];
+
+  // Base probability per stage (used for contracted, existing, meetings, dormant, lost).
+  // Proposal uses dynamic per-client probability based on checkinDays (see stageClientWeight).
+  const STAGE_WEIGHT = { contracted: 1.0, existing: 1.0, proposal: null, meetings: 0, dormant: 0, lost: 0 };
+
+  // Per-client probability weight:
+  //   Contracted / Existing   → 100%
+  //   Proposal ≤ 14d          → 100%
+  //   Proposal 15–42d         → 50%
+  //   Proposal > 42d          → treated as dormant → 0% (auto-dormant rule)
+  //   Meetings / Dormant / Lost → 0%
+  function stageClientWeight(stageKey, client) {
+    if (stageKey === 'contracted' || stageKey === 'existing') return 1.0;
+    if (stageKey === 'proposal') {
+      const days = client.checkinDays ?? 0;
+      if (days <= 14) return 1.0;
+      if (days <= 42) return 0.5;
+      return 0;
+    }
+    return 0;
+  }
+
+  let currentScenario = 'base';
+  let currentHorizon = '12m';
+  let selectedStage = null;
+
+  const fmtK = v => '$' + Math.round(v / 1000) + 'K';
+
+  // Horizon cutoff date derived from currentHorizon.
+  // Uses exact week counts so the window is predictable regardless of month length:
+  //   1m  =  4 weeks  (deals closing within the next 28 days)
+  //   3m  = 13 weeks  (deals closing within the next 91 days)
+  //   6m  = 26 weeks  (deals closing within the next 182 days)
+  //   12m = 52 weeks  (deals closing within the next 364 days)
+  function horizonCutoff() {
+    if (currentHorizon === 'fye') return FY_END;
+    const weeks = { '1m': 4, '3m': 13, '6m': 26, '12m': 52 };
+    const d = new Date(TODAY);
+    d.setDate(d.getDate() + (weeks[currentHorizon] ?? 52) * 7);
+    return d;
+  }
+
+  // Max lookback in weeks for a given horizon key.
+  // Compared against Math.round(checkinDays / 7) so the cutoff matches the
+  // displayed "X wk ago" label — e.g. 1m includes anything showing "4 wk ago" or less.
+  //   1m  =  4 weeks
+  //   3m  = 13 weeks
+  //   6m  = 26 weeks
+  //   12m = 52 weeks
+  //   fye / dormant / lost = no restriction (null)
+  function horizonLookbackWeeks(horizon) {
+    const wks = { '1m': 4, '3m': 13, '6m': 26, '12m': 52 };
+    return wks[horizon] ?? null;
+  }
+
+  // Resolve a client entry for revenue counting within the given forward cutoff date.
+  // For installment deals: sums only payments whose paymentDate ≤ cutoff; returns null if $0.
+  // For lump-sum deals: includes only if closeDate ≤ cutoff (or no closeDate).
+  // Returns null if the deal contributes nothing to this window.
+  function resolveClientRev(c, cutoff) {
+    if (c.installments) {
+      const inWindow = c.installments.filter(p => new Date(p.paymentDate) <= cutoff);
+      const rev = inWindow.reduce((s, p) => s + p.amount, 0);
+      if (rev === 0) return null;
+      const label = inWindow.length === 1
+        ? `${inWindow.length} payment in window`
+        : `${inWindow.length} payments in window`;
+      return { ...c, rev, _installmentLabel: label };
+    }
+    if (!c.closeDate || new Date(c.closeDate) <= cutoff) return { ...c, rev: c.rev ?? 0 };
+    return null;
+  }
+
+  // Clients used for REVENUE TOTALS in stage headers — filtered by forward closeDate window.
+  // Lost and dormant bypass the forward filter (always count all entries).
+  function revenueClients(stage) {
+    if (stage.key === 'lost' || stage.key === 'dormant') {
+      return stage.clients.map(c => ({ ...c, rev: c.rev ?? 0 }));
+    }
+    const cutoff = horizonCutoff();
+    return stage.clients.map(c => resolveClientRev(c, cutoff)).filter(Boolean);
+  }
+
+  // Clients shown in the INSIGHT TABLE LIST — filtered by checkinDays lookback.
+  // Lost and dormant always show all entries regardless of timeline toggle.
+  // Installment deals with $0 in the forward window are still hidden (no revenue to show).
+  function filteredClients(stage) {
+    if (stage.key === 'lost' || stage.key === 'dormant') {
+      return stage.clients.map(c => ({ ...c, rev: c.rev ?? 0 }));
+    }
+    const cutoff = horizonCutoff();
+    const maxWks = horizonLookbackWeeks(currentHorizon);
+    return stage.clients
+      .map(c => {
+        // For installment deals, still resolve rev and hide if $0 in window
+        if (c.installments) return resolveClientRev(c, cutoff);
+        // For lump-sum deals, always include if within checkinDays lookback
+        return { ...c, rev: c.rev ?? 0 };
+      })
+      .filter(Boolean)
+      .filter(c => maxWks === null || Math.round(c.checkinDays / 7) <= maxWks);
+  }
+
+  // Scenario multiplier — Contracted is immune (signed, no uncertainty)
+  function scenarioMult(stageKey) {
+    return stageKey === 'contracted' ? 1.0 : SCENARIO_MULT[currentScenario];
+  }
+
+  // Gross revenue for the stage — raw actual values, checkin lookback filter
+  function stageGross(stage) {
+    return filteredClients(stage).reduce((s, c) => s + c.rev, 0);
+  }
+
+  // Weighted (probability-adjusted) revenue — per-client weight, checkin lookback filter
+  function stageWeighted(stage) {
+    const mult = scenarioMult(stage.key);
+    return Math.round(
+      filteredClients(stage).reduce((s, c) => s + c.rev * stageClientWeight(stage.key, c), 0) * mult
+    );
+  }
+
+  // Meta label shown under the gross number in the stage header
+  function stageMeta(stage) {
+    if (stage.key === 'lost') return stage.meta;
+    const clients = filteredClients(stage);
+    if (!clients.length) return 'nothing in window';
+    const installLabel = clients.find(c => c._installmentLabel);
+    if (installLabel) return installLabel._installmentLabel;
+    const total = stage.clients.length;
+    if (clients.length === total) return stage.meta;
+    return `${clients.length} of ${total} in window`;
+  }
+
+  function checkinClass(days) {
+    if (days > 42) return 'red';
+    if (days > 14) return 'orange';
+    return 'green';
+  }
+  function checkinLabel(days) {
+    if (days === 0) return '—';
+    const wk = Math.round(days / 7);
+    return wk <= 1 ? days + 'd ago' : wk + ' wk ago';
+  }
+
+  /* ---- render the stage headers ---- */
+  function renderStages() {
+    const wrap = document.getElementById('funnelStages');
+    wrap.innerHTML = FUNNEL_DATA.map((stage, idx) => {
+      const gross = stageGross(stage);
+      const weighted = stageWeighted(stage);
+      const sel = selectedStage === stage.key ? ' selected' : '';
+      const countBadge = '';
+      return `<div class="funnel-stage${sel}" data-stage="${stage.key}" data-idx="${idx}">
+        <div class="funnel-stage-label"><span class="funnel-stage-dot" style="background:${STAGE_COLORS[stage.key]}"></span>${stage.label}</div>
+        <div class="funnel-stage-weighted">${fmtK(weighted)}${countBadge}</div>
+        <div class="funnel-stage-value">gross ${fmtK(gross)} · ${stageMeta(stage)}</div>
+      </div>`;
+    }).join('');
+
+    wrap.querySelectorAll('.funnel-stage').forEach(el => {
+      const idx = +el.dataset.idx;
+      // Click to select/deselect
+      el.addEventListener('click', () => {
+        const k = el.dataset.stage;
+        selectedStage = (selectedStage === k) ? null : k;
+        renderStages();
+        renderFunnel();
+      });
+      // Hover — highlight the column (parent funnelBody mouseleave clears it)
+      el.addEventListener('mouseenter', () => hotColumn(el.dataset.stage, idx));
+    });
+  }
+
+  /* ---- funnel geometry ---- */
+  const SVG_W = 1200, SVG_H = 320, MID = SVG_H / 2;
+  const BAR_MAXH = 130;
+
+  // Gross value for a stage under an arbitrary scenario (used for scaling).
+  function stageGrossForScenario(stage, scenario) {
+    const raw = filteredClients(stage).reduce((s, c) => s + c.rev, 0);
+    const mult = stage.key === 'contracted' ? 1.0 : SCENARIO_MULT[scenario];
+    return raw * mult;
+  }
+
+  // Max gross value across all stages for a given scenario — defines the axis ceiling.
+  // Using gross (not weighted) so the visual height matches the dollar figures shown
+  // in the stage headers. Scale is shared across bull/base/bear so overlaid ghost
+  // ribbons are comparable, but we anchor on the current scenario's max so the active
+  // ribbon always fills the available height properly.
+  function globalMaxGrossValue() {
+    let maxV = 1;
+    ['bull', 'base', 'bear'].forEach(scenario => {
+      FUNNEL_DATA.forEach(stage => {
+        const val = stageGrossForScenario(stage, scenario);
+        if (val > maxV) maxV = val;
+      });
+    });
+    return maxV;
+  }
+
+  function halfHeightsFor(scenario) {
+    const maxV = globalMaxGrossValue();
+    return FUNNEL_DATA.map(stage => {
+      const val = stageGrossForScenario(stage, scenario);
+      return Math.max(3, (val / maxV) * BAR_MAXH);
+    });
+  }
+
+  // Build one continuous ribbon SVG path from an array of per-stage half-heights.
+  // Top edge goes L→R with S-curve transitions at each column boundary.
+  // Bottom edge mirrors R→L. Both edges share the same transition span so the
+  // ribbon is a clean closed shape with no stray horizontal lines.
+  function buildRibbon(hs) {
+    const n = hs.length;
+    const colW = SVG_W / n;
+    const span = colW * 0.35;
+
+    // ── top edge: left → right ──
+    let d = `M 0 ${MID - hs[0]}`;
+    for (let i = 0; i < n - 1; i++) {
+      const xR = (i + 1) * colW;
+      const h0 = hs[i], h1 = hs[i + 1];
+      d += ` L ${xR - span} ${MID - h0}`;
+      d += ` C ${xR} ${MID - h0} ${xR} ${MID - h1} ${xR + span} ${MID - h1}`;
+    }
+    d += ` L ${SVG_W} ${MID - hs[n - 1]}`;
+
+    // ── bottom edge: right → left ──
+    d += ` L ${SVG_W} ${MID + hs[n - 1]}`;
+    for (let i = n - 2; i >= 0; i--) {
+      const xR = (i + 1) * colW;
+      const h0 = hs[i], h1 = hs[i + 1];
+      d += ` L ${xR + span} ${MID + h1}`;
+      d += ` C ${xR} ${MID + h1} ${xR} ${MID + h0} ${xR - span} ${MID + h0}`;
+    }
+    d += ` L 0 ${MID + hs[0]}`;
+    d += ' Z';
+    return d;
+  }
+
+  function renderFunnel() {
+    const svg = document.getElementById('funnelSvg');
+    const n = FUNNEL_DATA.length;
+    const colW = SVG_W / n;
+
+    const heights = halfHeightsFor(currentScenario);
+    const activeRibbon = buildRibbon(heights);
+
+    // Shadow ribbons for the other two scenarios
+    const shadows = ['bull', 'base', 'bear']
+      .filter(sc => sc !== currentScenario)
+      .map(sc => ({ sc, path: buildRibbon(halfHeightsFor(sc)) }));
+
+    // Clip each stage's coloured fill to its column
+    let defs = '<defs>';
+    for (let i = 0; i < n; i++) {
+      defs += `<clipPath id="fcp${i}"><rect x="${i * colW}" y="0" width="${colW}" height="${SVG_H}"/></clipPath>`;
+    }
+    defs += '</defs>';
+
+    let parts = [defs];
+
+    // Shadow ribbons for the other two scenarios (behind active ribbon)
+    // All ghosts are greyed-out white silhouettes — only opacity differs
+    shadows.forEach(({ sc, path }) => {
+      const opacity = sc === 'bull' ? '0.18' : '0.11';
+      parts.push(`<path d="${path}" fill="rgba(255,255,255,${opacity})" pointer-events="none"/>`);
+    });
+
+    // Active ribbon — one clipped rect per stage for correct colouring
+    for (let i = 0; i < n; i++) {
+      const stage = FUNNEL_DATA[i];
+      const dimmed = selectedStage && selectedStage !== stage.key ? ' dim' : '';
+      parts.push(`<path class="funnel-seg${dimmed}" data-stage="${stage.key}" data-idx="${i}"
+        clip-path="url(#fcp${i})" d="${activeRibbon}" fill="${STAGE_COLORS[stage.key]}"/>`);
+    }
+
+    // Vertical dividers
+    for (let i = 1; i < n; i++) {
+      parts.push(`<line class="funnel-divider" x1="${i * colW}" y1="0" x2="${i * colW}" y2="${SVG_H}"/>`);
+    }
+
+    // Transparent hit areas (hover handled by DOM col-bg divs, not SVG rects)
+    for (let i = 0; i < n; i++) {
+      parts.push(`<rect class="funnel-hit" data-stage="${FUNNEL_DATA[i].key}" data-idx="${i}"
+        x="${i * colW}" y="0" width="${colW}" height="${SVG_H}" fill="transparent"/>`);
+    }
+
+    svg.innerHTML = parts.join('');
+
+    // Build per-column highlight divs that span the full body (header + chart)
+    renderColBgs(n);
+
+    // Update shadow legend: each ghost tag shows only if that scenario is NOT the active one
+    const ghostIds = { bull: 'shadowGhostBull', base: 'shadowGhostBase', bear: 'shadowGhostBear' };
+    Object.entries(ghostIds).forEach(([sc, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = currentScenario !== sc ? 'flex' : 'none';
+    });
+
+    svg.querySelectorAll('.funnel-hit').forEach(hit => {
+      hit.addEventListener('mouseenter', () => hotColumn(hit.dataset.stage, +hit.dataset.idx));
+      hit.addEventListener('click', () => openInsight(hit.dataset.stage));
+    });
+  }
+
+  /* ---- Column hover backgrounds: one div per stage, spans header + chart ---- */
+  function renderColBgs(n) {
+    const container = document.getElementById('funnelColHighlights');
+    container.innerHTML = '';
+    const bodyEl = document.getElementById('funnelBody');
+    const pct = 100 / n;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'funnel-col-bg';
+      d.dataset.idx = i;
+      d.style.left = (i * pct) + '%';
+      d.style.width = pct + '%';
+      container.appendChild(d);
+    }
+  }
+
+  /* ---- Hover: continuous white column spanning header + chart ---- */
+  const insightBtn = document.getElementById('funnelInsightBtn');
+  const funnelWrap = document.getElementById('funnelWrap');
+  let hotStageKey = null;
+
+  function hotColumn(stageKey, idx) {
+    hotStageKey = stageKey;
+    // Activate column background div (spans full height: header + chart)
+    document.querySelectorAll('#funnelColHighlights .funnel-col-bg').forEach(d => {
+      d.classList.toggle('on', +d.dataset.idx === idx);
+    });
+    // Dark text on hovered header cell
+    document.querySelectorAll('#funnelStages .funnel-stage').forEach((el, i) => {
+      el.classList.toggle('hovered', i === idx);
+    });
+    // Insight button position
+    const n = FUNNEL_DATA.length;
+    const wrapRect = funnelWrap.getBoundingClientRect();
+    insightBtn.style.left = ((idx / n) * wrapRect.width + 16) + 'px';
+    insightBtn.style.bottom = '18px';
+    insightBtn.classList.add('show');
+  }
+
+  function clearHover() {
+    document.querySelectorAll('#funnelColHighlights .funnel-col-bg').forEach(d => d.classList.remove('on'));
+    document.querySelectorAll('#funnelStages .funnel-stage').forEach(el => el.classList.remove('hovered'));
+    insightBtn.classList.remove('show');
+    hotStageKey = null;
+  }
+
+  // Clear hover when mouse leaves the entire funnel body (header + chart together)
+  document.getElementById('funnelBody').addEventListener('mouseleave', clearHover);
+
+  insightBtn.addEventListener('click', () => { if (hotStageKey) openInsight(hotStageKey); });
+
+  /* ---- Insight modal — sort state ---- */
+  let insightSort = 'checkin'; // 'checkin' | 'rev'
+  let currentInsightStageKey = null;
+
+  function sortedClients(clients) {
+    const arr = [...clients];
+    if (insightSort === 'checkin') {
+      // Most overdue (highest checkinDays) first
+      arr.sort((a, b) => b.checkinDays - a.checkinDays);
+    } else {
+      arr.sort((a, b) => b.rev - a.rev);
+    }
+    return arr;
+  }
+
+  function renderInsightTable(clients) {
+    const body = document.getElementById('insightTableBody');
+    if (!clients.length) {
+      body.innerHTML = `<tr><td colspan="5"><div class="insight-empty">No opportunities in this window.</div></td></tr>`;
+      return;
+    }
+    const sorted = sortedClients(clients);
+    body.innerHTML = sorted.map(c => `
+      <tr class="${c.stream ? 'stream-' + c.stream : ''}">
+        <td class="t-client">${c.client}</td>
+        <td>${c.project}${c._installmentLabel ? `<div style="font-size:10px;color:var(--ink-soft);margin-top:2px;">${c._installmentLabel}</div>` : ''}</td>
+        <td>${c.consultant}</td>
+        <td class="t-rev">$${c.rev.toLocaleString()}</td>
+        <td><span class="insight-checkin"><span class="checkin-light ${checkinClass(c.checkinDays)}"></span>${checkinLabel(c.checkinDays)}</span></td>
+      </tr>`).join('');
+    // Update sort button active states
+    document.querySelectorAll('.insight-sort-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.sort === insightSort);
+    });
+  }
+
+  const overlay = document.getElementById('insightOverlay');
+
+  function openInsight(stageKey) {
+    const stage = FUNNEL_DATA.find(s => s.key === stageKey);
+    if (!stage) return;
+    currentInsightStageKey = stageKey;
+    const clients = filteredClients(stage);
+
+    const horizonLabel = {
+      '1m': '1 month view', '3m': '3 month view', '6m': '6 month view',
+      '12m': '12 month view', 'fye': 'FY 2026 view'
+    }[currentHorizon] || 'view';
+
+    document.getElementById('insightDot').style.background = STAGE_COLORS[stageKey];
+    document.getElementById('insightEyebrow').textContent = 'Pipeline stage · ' + horizonLabel;
+    document.getElementById('insightTitle').textContent = stage.label;
+    document.getElementById('insightClients').textContent = clients.length;
+    document.getElementById('insightClientsMeta').textContent = stageMeta(stage);
+    document.getElementById('insightRevenue').textContent = fmtK(stageWeighted(stage));
+    document.getElementById('insightRevenueMeta').textContent =
+      'gross ' + fmtK(stageGross(stage)) + ' · ' + currentScenario + ' case';
+
+    renderInsightTable(clients);
+    overlay.classList.add('show');
+  }
+
+  function closeInsight() { overlay.classList.remove('show'); currentInsightStageKey = null; }
+  document.getElementById('insightClose').addEventListener('click', closeInsight);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeInsight(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeInsight(); });
+
+  // Sort buttons
+  document.querySelectorAll('.insight-sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      insightSort = btn.dataset.sort;
+      if (currentInsightStageKey) {
+        const stage = FUNNEL_DATA.find(s => s.key === currentInsightStageKey);
+        if (stage) renderInsightTable(filteredClients(stage));
+      }
+    });
+  });
+  // Sortable column headers
+  document.querySelectorAll('.insight-th-sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      insightSort = th.dataset.sort;
+      if (currentInsightStageKey) {
+        const stage = FUNNEL_DATA.find(s => s.key === currentInsightStageKey);
+        if (stage) renderInsightTable(filteredClients(stage));
+      }
+    });
+  });
+
+  /* ---- Horizon pills ---- */
+  function horizonCutoffDate(h) {
+    if (h === 'fye') return FY_END;
+    const weeks = { '1m': 4, '3m': 13, '6m': 26, '12m': 52 };
+    const d = new Date(TODAY);
+    d.setDate(d.getDate() + (weeks[h] ?? 52) * 7);
+    return d;
+  }
+  const fmt = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const HORIZON_LABELS = {
+    '1m':  '4 weeks ahead · deals closing by ' + fmt(horizonCutoffDate('1m')),
+    '3m':  '13 weeks ahead · deals closing by ' + fmt(horizonCutoffDate('3m')),
+    '6m':  '26 weeks ahead · deals closing by ' + fmt(horizonCutoffDate('6m')),
+    '12m': '52 weeks ahead · deals closing by ' + fmt(horizonCutoffDate('12m')),
+    'fye': 'FY 2026 view · deals closing by 31 Dec 2026'
+  };
+
+  document.querySelectorAll('#horizonPills .scenario-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#horizonPills .scenario-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      currentHorizon = p.dataset.horizon;
+      const subLabel = document.getElementById('funnelSubLabel');
+      if (subLabel) subLabel.textContent = HORIZON_LABELS[currentHorizon] || '';
+      selectedStage = null;
+      renderStages();
+      renderFunnel();
+    });
+  });
+
+  /* ---- Scenario pills (Bull / Base / Bear) ---- */
+  document.querySelectorAll('#scenarioPills .scenario-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#scenarioPills .scenario-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      currentScenario = p.dataset.scenario;
+      document.querySelector('.funnel-dark-card').dataset.active = currentScenario;
+      renderStages();
+      renderFunnel();
+    });
+  });
+
+  // Initial paint
+  renderStages();
+  renderFunnel();
+
+  /* ============= STREAM SUMMARY CARDS ============= */
+  const STREAMS = ['iso', 'mgmt', 'training'];
+  const STREAM_META = {
+    iso:      { label: 'ISO Consulting',          color: '#ed1c24' },
+    mgmt:     { label: 'Management Consulting',   color: '#2085e0' },
+    training: { label: 'Accredited Training',     color: '#2a2e3a' }
+  };
+
+  // For a given stream key, compute gross and weighted pipeline values across all stages.
+  // Uses filteredClients (checkin lookback) — same filter as funnel headers and stream modal.
+  // Gross excludes 'lost'. Weighted also excludes 'dormant'.
+  function streamPipelineValues(streamKey) {
+    let gross = 0, weighted = 0, opps = 0;
+    FUNNEL_DATA.forEach(stage => {
+      if (stage.key === 'lost') return;
+      const clients = filteredClients(stage).filter(c => c.stream === streamKey);
+      clients.forEach(c => {
+        gross += c.rev;
+        opps++;
+        if (stage.key !== 'dormant') {
+          const mult = scenarioMult(stage.key);
+          weighted += Math.round(c.rev * stageClientWeight(stage.key, c) * mult);
+        }
+      });
+    });
+    return { gross, weighted, opps };
+  }
+
+  function renderStreamCards() {
+    // Compute total weighted across all streams for share %
+    let totalWeighted = 0;
+    const vals = {};
+    STREAMS.forEach(s => {
+      vals[s] = streamPipelineValues(s);
+      totalWeighted += vals[s].weighted;
+    });
+
+    STREAMS.forEach(s => {
+      const v = vals[s];
+      const share = totalWeighted > 0 ? Math.round((v.weighted / totalWeighted) * 100) : 0;
+      document.getElementById(s + '-value').textContent = fmtK(v.weighted);
+      document.getElementById(s + '-share').textContent = share + '% of total';
+      document.getElementById(s + '-gross').textContent = fmtK(v.gross);
+      document.getElementById(s + '-weighted').textContent = fmtK(v.weighted);
+      document.getElementById(s + '-opps').textContent = v.opps + (v.opps === 1 ? ' opportunity' : ' opportunities');
+      document.getElementById(s + '-scenario').textContent = currentScenario + ' case · ' + currentHorizon + ' view';
+    });
+
+    // Update hero KPI — total weighted across all streams
+    const heroEl = document.querySelector('.hero-center-value');
+    if (heroEl) {
+      const heroTotal = totalWeighted;
+      heroEl.innerHTML = fmtK(heroTotal) + ' <sup>● live</sup>';
+    }
+  }
+
+  renderStreamCards();
+
+  /* ============= STREAM PIPELINE MODAL ============= */
+  let streamModalStream = 'iso';
+  let streamModalScenario = currentScenario;
+  let streamModalHorizon = currentHorizon;
+  let streamSelectedStage = null;
+  let streamInsightSort = 'checkin';
+
+  // Build FUNNEL_DATA-like structure filtered to one stream.
+  // Mirrors filteredClients() exactly: installments use forward cutoff, lump-sum use checkin lookback.
+  // Lost and dormant always show all entries.
+  function getStreamFunnelData(streamKey, horizon, scenario) {
+    function cutoff() {
+      if (horizon === 'fye') return FY_END;
+      const weeks = { '1m': 4, '3m': 13, '6m': 26, '12m': 52 };
+      const d = new Date(TODAY);
+      d.setDate(d.getDate() + (weeks[horizon] ?? 52) * 7);
+      return d;
+    }
+    const co = cutoff();
+    const maxWks = horizonLookbackWeeks(horizon);
+    return FUNNEL_DATA.map(stage => {
+      const allStream = stage.clients.filter(c => c.stream === streamKey);
+      if (stage.key === 'lost' || stage.key === 'dormant') {
+        const all = allStream.map(c => ({ ...c, rev: c.rev ?? 0 }));
+        return { ...stage, clients: all };
+      }
+      const filtered = allStream
+        .map(c => c.installments ? resolveClientRev(c, co) : { ...c, rev: c.rev ?? 0 })
+        .filter(Boolean)
+        .filter(c => maxWks === null || Math.round(c.checkinDays / 7) <= maxWks);
+      return { ...stage, clients: filtered };
+    });
+  }
+
+  // Stream modal gross — raw sum of clients in the checkin window
+  function streamStageGross(stage) {
+    return stage.clients.reduce((s, c) => s + c.rev, 0);
+  }
+  function streamStageWeighted(stage) {
+    const mult = stage.key === 'contracted' ? 1.0 : SCENARIO_MULT[streamModalScenario];
+    return Math.round(
+      stage.clients.reduce((s, c) => s + c.rev * stageClientWeight(stage.key, c), 0) * mult
+    );
+  }
+
+  // Gross for a stream stage under an arbitrary scenario (for shadow ribbons)
+  function streamStageGrossForScenario(stage, scenario) {
+    const mult = stage.key === 'contracted' ? 1.0 : SCENARIO_MULT[scenario];
+    return stage.clients.reduce((s, c) => s + c.rev, 0) * mult;
+  }
+
+  // Shared scale: max gross across all 3 scenarios so ghost ribbons are comparable
+  function streamGlobalMax(streamData) {
+    let maxV = 1;
+    ['bull', 'base', 'bear'].forEach(sc => {
+      streamData.forEach(stage => {
+        const v = streamStageGrossForScenario(stage, sc);
+        if (v > maxV) maxV = v;
+      });
+    });
+    return maxV;
+  }
+
+  function streamHalfHeightsFor(streamData, scenario, maxV) {
+    const BAR_MAXH = 130;
+    return streamData.map(stage => {
+      const val = streamStageGrossForScenario(stage, scenario);
+      return Math.max(3, (val / maxV) * BAR_MAXH);
+    });
+  }
+
+  function streamStageMeta(stage) {
+    if (stage.key === 'lost') return stage.meta || (stage.clients.length + ' entries');
+    if (!stage.clients.length) return 'nothing in window';
+    const installLabel = stage.clients.find(c => c._installmentLabel);
+    if (installLabel) return installLabel._installmentLabel;
+    return stage.clients.length + (stage.clients.length === 1 ? ' opportunity' : ' opportunities');
+  }
+
+  function renderStreamFunnelStages(streamData) {
+    const wrap = document.getElementById('streamFunnelStages');
+    wrap.innerHTML = streamData.map((stage, idx) => {
+      const gross = streamStageGross(stage);
+      const weighted = streamStageWeighted(stage);
+      const sel = streamSelectedStage === stage.key ? ' selected' : '';
+      const streamCountBadge = '';
+      return `<div class="funnel-stage${sel}" data-stage="${stage.key}" data-idx="${idx}">
+        <div class="funnel-stage-label"><span class="funnel-stage-dot" style="background:${STAGE_COLORS[stage.key]}"></span>${stage.label}</div>
+        <div class="funnel-stage-weighted">${fmtK(weighted)}${streamCountBadge}</div>
+        <div class="funnel-stage-value">gross ${fmtK(gross)} · ${streamStageMeta(stage)}</div>
+      </div>`;
+    }).join('');
+
+    wrap.querySelectorAll('.funnel-stage').forEach(el => {
+      el.addEventListener('click', () => {
+        const k = el.dataset.stage;
+        streamSelectedStage = (streamSelectedStage === k) ? null : k;
+        renderStreamModal(streamModalStream);
+      });
+      el.addEventListener('mouseenter', () => streamHotColumn(el.dataset.stage, +el.dataset.idx));
+    });
+  }
+
+  /* ---- Stream col-bg hover divs (mirrors renderColBgs) ---- */
+  function renderStreamColBgs(n) {
+    const container = document.getElementById('streamFunnelColHighlights');
+    container.innerHTML = '';
+    const pct = 100 / n;
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'funnel-col-bg';
+      d.dataset.idx = i;
+      d.style.left = (i * pct) + '%';
+      d.style.width = pct + '%';
+      container.appendChild(d);
+    }
+  }
+
+  let streamHotStageKey = null;
+  function streamHotColumn(stageKey, idx) {
+    streamHotStageKey = stageKey;
+    document.querySelectorAll('#streamFunnelColHighlights .funnel-col-bg').forEach(d => d.classList.toggle('on', +d.dataset.idx === idx));
+    document.querySelectorAll('#streamFunnelStages .funnel-stage').forEach((el, i) => el.classList.toggle('hovered', i === idx));
+  }
+  function streamClearHover() {
+    document.querySelectorAll('#streamFunnelColHighlights .funnel-col-bg').forEach(d => d.classList.remove('on'));
+    document.querySelectorAll('#streamFunnelStages .funnel-stage').forEach(el => el.classList.remove('hovered'));
+    streamHotStageKey = null;
+  }
+
+  function renderStreamFunnelSvg(streamData) {
+    const svg = document.getElementById('streamFunnelSvg');
+    const SW = 1200, SH = 320, n = streamData.length;
+    const colW = SW / n;
+    const MID_S = SH / 2;
+
+    const maxV = streamGlobalMax(streamData);
+    const heights = streamHalfHeightsFor(streamData, streamModalScenario, maxV);
+
+    // Build the unified ribbon path (mirrors main funnel buildRibbon)
+    function buildStreamRibbon(hs) {
+      const span = colW * 0.35;
+      let d = `M 0 ${MID_S - hs[0]}`;
+      for (let i = 0; i < n - 1; i++) {
+        const xR = (i + 1) * colW;
+        d += ` L ${xR - span} ${MID_S - hs[i]}`;
+        d += ` C ${xR} ${MID_S - hs[i]} ${xR} ${MID_S - hs[i+1]} ${xR + span} ${MID_S - hs[i+1]}`;
+      }
+      d += ` L ${SW} ${MID_S - hs[n-1]}`;
+      d += ` L ${SW} ${MID_S + hs[n-1]}`;
+      for (let i = n - 2; i >= 0; i--) {
+        const xR = (i + 1) * colW;
+        d += ` L ${xR + span} ${MID_S + hs[i+1]}`;
+        d += ` C ${xR} ${MID_S + hs[i+1]} ${xR} ${MID_S + hs[i]} ${xR - span} ${MID_S + hs[i]}`;
+      }
+      d += ` L 0 ${MID_S + hs[0]} Z`;
+      return d;
+    }
+
+    const activeRibbon = buildStreamRibbon(heights);
+    const shadows = ['bull', 'base', 'bear']
+      .filter(sc => sc !== streamModalScenario)
+      .map(sc => ({ sc, path: buildStreamRibbon(streamHalfHeightsFor(streamData, sc, maxV)) }));
+
+    // Clip paths per column
+    let defs = '<defs>';
+    for (let i = 0; i < n; i++) {
+      defs += `<clipPath id="sfcp${i}"><rect x="${i * colW}" y="0" width="${colW}" height="${SH}"/></clipPath>`;
+    }
+    defs += '</defs>';
+
+    let parts = [defs];
+
+    // Shadow ribbons
+    shadows.forEach(({ sc, path }) => {
+      const opacity = sc === 'bull' ? '0.18' : '0.11';
+      parts.push(`<path d="${path}" fill="rgba(255,255,255,${opacity})" pointer-events="none"/>`);
+    });
+
+    // Active ribbon — clipped per column for stage colouring
+    for (let i = 0; i < n; i++) {
+      const stage = streamData[i];
+      const dimmed = streamSelectedStage && streamSelectedStage !== stage.key ? ' dim' : '';
+      parts.push(`<path class="funnel-seg${dimmed}" clip-path="url(#sfcp${i})" d="${activeRibbon}" fill="${STAGE_COLORS[stage.key]}"/>`);
+    }
+
+    // Vertical dividers
+    for (let i = 1; i < n; i++) parts.push(`<line class="funnel-divider" x1="${i * colW}" y1="0" x2="${i * colW}" y2="${SH}"/>`);
+
+    // Transparent hit areas
+    for (let i = 0; i < n; i++) {
+      parts.push(`<rect class="funnel-hit" data-stage="${streamData[i].key}" data-idx="${i}" x="${i * colW}" y="0" width="${colW}" height="${SH}" fill="transparent"/>`);
+    }
+
+    svg.innerHTML = parts.join('');
+
+    svg.querySelectorAll('.funnel-hit').forEach(hit => {
+      hit.addEventListener('mouseenter', () => streamHotColumn(hit.dataset.stage, +hit.dataset.idx));
+      hit.addEventListener('click', () => {
+        const k = hit.dataset.stage;
+        streamSelectedStage = (streamSelectedStage === k) ? null : k;
+        renderStreamModal(streamModalStream);
+      });
+    });
+
+    // Col-bg divs
+    renderStreamColBgs(n);
+
+    // Shadow ghost legend
+    const ghostIds = { bull: 'streamGhostBull', base: 'streamGhostBase', bear: 'streamGhostBear' };
+    Object.entries(ghostIds).forEach(([sc, id]) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = streamModalScenario !== sc ? 'flex' : 'none';
+    });
+  }
+
+  function renderStreamFigures(streamData) {
+    let totalGross = 0, totalWeighted = 0, totalOpps = 0;
+    streamData.forEach(stage => {
+      if (stage.key === 'lost') return;
+      stage.clients.forEach(c => { totalGross += c.rev; totalOpps++; });
+      if (stage.key !== 'dormant') {
+        const mult = stage.key === 'contracted' ? 1.0 : SCENARIO_MULT[streamModalScenario];
+        stage.clients.forEach(c => { totalWeighted += Math.round(c.rev * stageClientWeight(stage.key, c) * mult); });
+      }
+    });
+
+    // Share of total weighted pipeline using stream modal's own horizon/scenario
+    let allWeighted = 0;
+    STREAMS.forEach(s => {
+      const sd = getStreamFunnelData(s, streamModalHorizon, streamModalScenario);
+      sd.forEach(stage => {
+        if (stage.key === 'lost' || stage.key === 'dormant') return;
+        const mult = stage.key === 'contracted' ? 1.0 : SCENARIO_MULT[streamModalScenario];
+        stage.clients.forEach(c => { allWeighted += Math.round(c.rev * stageClientWeight(stage.key, c) * mult); });
+      });
+    });
+    const share = allWeighted > 0 ? Math.round((totalWeighted / allWeighted) * 100) : 0;
+
+    document.getElementById('streamFigures').innerHTML = `
+      <div class="insight-figure blue">
+        <div class="insight-figure-label">Weighted expected revenue</div>
+        <div class="insight-figure-value">${fmtK(totalWeighted)}</div>
+        <div class="insight-figure-meta">probability-adjusted · ${streamModalScenario} case</div>
+      </div>
+      <div class="insight-figure red">
+        <div class="insight-figure-label">Gross pipeline (${streamModalHorizon} · actual)</div>
+        <div class="insight-figure-value">${fmtK(totalGross)}</div>
+        <div class="insight-figure-meta">${totalOpps} opportunities · raw value</div>
+      </div>
+      <div class="insight-figure" style="border-color:var(--hac-navy);">
+        <div class="insight-figure-label">Share of total pipeline</div>
+        <div class="insight-figure-value">${share}%</div>
+        <div class="insight-figure-meta">of combined weighted pipeline</div>
+      </div>`;
+  }
+
+  function renderStreamInsightTable(streamData) {
+    const section = document.getElementById('streamInsightSection');
+    if (!streamSelectedStage) { section.style.display = 'none'; return; }
+
+    const stage = streamData.find(s => s.key === streamSelectedStage);
+    if (!stage || !stage.clients.length) { section.style.display = 'none'; return; }
+
+    section.style.display = 'block';
+    document.getElementById('streamInsightDot').style.background = STAGE_COLORS[streamSelectedStage];
+    document.getElementById('streamInsightStageLabel').textContent = stage.label + ' · ' + stage.clients.length + ' opportunities';
+
+    const sorted = [...stage.clients].sort((a, b) =>
+      streamInsightSort === 'checkin' ? b.checkinDays - a.checkinDays : b.rev - a.rev
+    );
+    document.getElementById('streamInsightTableBody').innerHTML = sorted.map(c => `
+      <tr class="${c.stream ? 'stream-' + c.stream : ''}">
+        <td class="t-client">${c.client}</td>
+        <td>${c.project}</td>
+        <td>${c.consultant}</td>
+        <td class="t-rev">$${c.rev.toLocaleString()}</td>
+        <td><span class="insight-checkin"><span class="checkin-light ${checkinClass(c.checkinDays)}"></span>${checkinLabel(c.checkinDays)}</span></td>
+      </tr>`).join('');
+
+    document.querySelectorAll('#streamInsightSection .insight-sort-btn').forEach(b => b.classList.toggle('active', b.dataset.sort === streamInsightSort));
+    document.querySelectorAll('#streamInsightSection .stream-insight-th-sortable').forEach(b => b.classList.toggle('active', b.dataset.sort === streamInsightSort));
+  }
+
+  function renderStreamModal(streamKey) {
+    const meta = STREAM_META[streamKey];
+    document.getElementById('streamModalDot').style.background = meta.color;
+    document.getElementById('streamModalEyebrow').textContent = 'Service line · forward pipeline';
+    document.getElementById('streamModalTitle').textContent = meta.label;
+
+    const streamData = getStreamFunnelData(streamKey, streamModalHorizon, streamModalScenario);
+    renderStreamFigures(streamData);
+    renderStreamFunnelStages(streamData);
+    renderStreamFunnelSvg(streamData);
+    renderStreamInsightTable(streamData);
+  }
+
+  function openStreamModal(streamKey) {
+    streamModalStream = streamKey;
+    streamSelectedStage = null;
+    streamModalScenario = currentScenario;
+    streamModalHorizon = currentHorizon;
+
+    // Sync pills to current main funnel state
+    document.querySelectorAll('#streamHorizonPills .scenario-pill').forEach(p => p.classList.toggle('active', p.dataset.horizon === streamModalHorizon));
+    document.querySelectorAll('#streamScenarioPills .scenario-pill').forEach(p => p.classList.toggle('active', p.dataset.scenario === streamModalScenario));
+
+    renderStreamModal(streamKey);
+    document.getElementById('streamOverlay').classList.add('show');
+  }
+
+  function closeStreamModal() { document.getElementById('streamOverlay').classList.remove('show'); }
+  document.getElementById('streamClose').addEventListener('click', closeStreamModal);
+  document.getElementById('streamOverlay').addEventListener('click', e => { if (e.target === document.getElementById('streamOverlay')) closeStreamModal(); });
+  document.getElementById('streamFunnelBody').addEventListener('mouseleave', streamClearHover);
+
+  // Stream modal horizon pills
+  document.querySelectorAll('#streamHorizonPills .scenario-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#streamHorizonPills .scenario-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      streamModalHorizon = p.dataset.horizon;
+      streamSelectedStage = null;
+      renderStreamModal(streamModalStream);
+    });
+  });
+
+  // Stream modal scenario pills
+  document.querySelectorAll('#streamScenarioPills .scenario-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#streamScenarioPills .scenario-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      streamModalScenario = p.dataset.scenario;
+      streamSelectedStage = null;
+      renderStreamModal(streamModalStream);
+    });
+  });
+
+  // Stream insight sort buttons
+  document.getElementById('streamSortCheckin').addEventListener('click', () => {
+    streamInsightSort = 'checkin';
+    renderStreamInsightTable(getStreamFunnelData(streamModalStream, streamModalHorizon, streamModalScenario));
+  });
+  document.getElementById('streamSortRev').addEventListener('click', () => {
+    streamInsightSort = 'rev';
+    renderStreamInsightTable(getStreamFunnelData(streamModalStream, streamModalHorizon, streamModalScenario));
+  });
+  document.querySelectorAll('#streamInsightSection .stream-insight-th-sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      streamInsightSort = th.dataset.sort;
+      renderStreamInsightTable(getStreamFunnelData(streamModalStream, streamModalHorizon, streamModalScenario));
+    });
+  });
+
+  // Also re-render stream cards whenever main funnel toggles change
+  const _origRenderStages = renderStages;
+  function renderAll() { renderStages(); renderFunnel(); renderStreamCards(); }
+
+  // Patch horizon & scenario pill handlers to also update stream cards
+  document.querySelectorAll('#horizonPills .scenario-pill').forEach(p => {
+    p.addEventListener('click', renderStreamCards);
+  });
+  document.querySelectorAll('#scenarioPills .scenario-pill').forEach(p => {
+    p.addEventListener('click', renderStreamCards);
+  });
+
+  /* ============= STACKED REVENUE CHART ============= */
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  // Real invoiced data Jan–Jun; Jul–Dec = MPG retainer only ($2.7K/mo)
+  const data = [
+    { iso: 45070,  strat: 0,    train: 0 },
+    { iso: 92990,  strat: 0,    train: 0 },
+    { iso: 41510,  strat: 0,    train: 0 },
+    { iso: 24080,  strat: 0,    train: 0 },
+    { iso: 38392,  strat: 2700, train: 0 },
+    { iso: 77420,  strat: 2700, train: 0 },
+    { iso: 0,      strat: 2700, train: 0 },
+    { iso: 0,      strat: 2700, train: 0 },
+    { iso: 0,      strat: 2700, train: 0 },
+    { iso: 0,      strat: 2700, train: 0 },
+    { iso: 0,      strat: 2700, train: 0 },
+    { iso: 0,      strat: 2700, train: 0 }
+  ];
+  const maxSum = Math.max(...data.map(d => d.iso + d.strat + d.train));
+  const stackBars = document.getElementById('stackedBars');
+  const stackLabels = document.getElementById('stackLabels');
+  data.forEach((d, i) => {
+    const col = document.createElement('div');
+    col.className = 'stack-col';
+    const total = d.iso + d.strat + d.train;
+    const h = (total / maxSum) * 100;
+    const iH = (d.iso / total) * h;
+    const sH = (d.strat / total) * h;
+    const tH = (d.train / total) * h;
+    col.innerHTML = `<div class="stack-seg iso" style="height: ${iH}%"></div><div class="stack-seg strategy" style="height: ${sH}%"></div><div class="stack-seg training" style="height: ${tH}%"></div>`;
+    stackBars.appendChild(col);
+    const lab = document.createElement('div');
+    lab.className = 'stack-label' + (i === 11 ? ' fy' : '');
+    lab.textContent = i === 11 ? `${months[i]} · FYE` : months[i];
+    stackLabels.appendChild(lab);
+  });
+
+  /* ============= RUNWAY CALC ============= */
+  const team = { sr: 0, asc: 1, an: 2 };
+  const cost = { sr: 1500, asc: 1000, an: 500 };
+  const conservativeCash = 80120;
+  const baseCash = 96320;
+  const optimisticCash = 319226;
+  function updateRunway() {
+    const monthly = team.sr * cost.sr + team.asc * cost.asc + team.an * cost.an;
+    document.getElementById('burnTotal').textContent = '$' + monthly.toLocaleString();
+    const consMo = Math.floor(conservativeCash / monthly);
+    const baseMo = Math.floor(baseCash / monthly);
+    const optMo = Math.floor(optimisticCash / monthly);
+    document.getElementById('runwayCons').innerHTML = `${consMo}<span class="unit">months</span>`;
+    document.getElementById('runwayBase').innerHTML = `${baseMo}<span class="unit">months</span>`;
+    document.getElementById('runwayOpt').innerHTML = `${optMo}<span class="unit">months</span>`;
+    const bevK = (monthly/1000).toFixed(1);
+    document.getElementById('breakeven').innerHTML = `$${bevK}K<span class="unit">/mo</span>`;
+    document.getElementById('bevAnnual').textContent = '$' + Math.round(monthly*12/1000) + 'K';
+  }
+  function adjustTeam(role, delta) {
+    team[role] = Math.max(0, team[role] + delta);
+    document.getElementById('cnt-' + role).textContent = team[role];
+    updateRunway();
+  }
+  updateRunway();
+
+  /* ============= AI MOCK ============= */
+  const AI_RESPONSES = [
+    { match: q => q.includes('weighted') || q.includes('pipe'),
+      answer: 'Weighted forward pipe is <strong>$377.6K</strong> · gross $1.18M. ISO Consulting 69% ($261K weighted), Management Consulting 31% ($117K weighted). 127 ISO opps + 7 MGMT opps active.' },
+    { match: q => q.includes('80%') || q.includes('likely') || q.includes('probability'),
+      answer: "Above 80% probability: MPG retainer remaining ($16.2K contracted, 6 months left at $2,700/mo). Existing client extension (MPG, $32.4K potential). Combined ~$48K near-certain." },
+    { match: q => q.includes('afford') || q.includes('hire') || q.includes('team'),
+      answer: 'Current team: 1 Associate + 2 Analysts = <strong>$2,000/mo burn</strong>. Base runway 48 months on AR + contracted. Adding 1 Sr Associate raises burn to $3,500/mo — runway drops to ~27 months.' },
+    { match: q => q.includes('check') || q.includes('overdue') || q.includes('follow'),
+      answer: '<strong>Several leads need attention.</strong> King Abdulaziz Public Library ($81K, 120d) and Abdullah bin Talib / Shaheen ($19K, 86d) moved to dormant. Active proposals needing follow-up: INNOVEST dormant 235d ($71K), Atyaf for Support Services 380d ($36K).' },
+    { match: q => q.includes('strateg') || q.includes('mpg'),
+      answer: 'Management Consulting pipeline: $117K weighted (31% of total). MPG retainer is the only contracted revenue — $2,700/mo for 6 more months. King Abdulaziz Library ($81K) moved to dormant after 120d no response. Next largest active proposal: Al Diyafa Co. ($100K).' },
+    { match: q => q.includes('revenue') || q.includes('target'),
+      answer: 'YTD banked: <strong>$244,743</strong> vs $900K target (27.2%). Invoiced YTD: $324,864 (36% of target). Run-rate forecasts ~$650K at FYE — $250K short of target. June AR of $80K not yet collected.' },
+    { match: q => q.includes('iso') || q.includes('quality') || q.includes('audit'),
+      answer: 'ISO Consulting is HAC\'s core: 83 invoices banked YTD, $239K banked from ISO alone. Top clients: SADAFCO ($27K), Panda Retail ($24K). 127 active proposals worth $1M gross. February was best month at $93K.' },
+    { match: q => q.includes('runway') || q.includes('burn') || q.includes('cash'),
+      answer: 'Current burn: <strong>$2,000/mo</strong> (1 Associate + 2 Analysts). Base runway: 48 months on AR ($80K) + MPG contracted ($16K). Conservative (AR only): 40 months. Cash on hand not recorded in system — add it to Sheet 5 to sharpen this.' },
+    { match: () => true,
+      answer: "I can answer questions about pipeline, revenue, runway, or check-ins based on your real Excel data." }
+  ];
+
+  function askAI(q) {
+    const convo = document.getElementById('aiConvo');
+    const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const userMsg = document.createElement('div');
+    userMsg.className = 'ai-msg user';
+    userMsg.innerHTML = `<div class="ai-avatar">AM</div><div><div class="ai-msg-meta" style="text-align: right;">You · ${now}</div><div class="ai-bubble">${q}</div></div>`;
+    convo.appendChild(userMsg);
+    convo.scrollTop = convo.scrollHeight;
+
+    // typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'ai-msg';
+    typing.innerHTML = `<div class="ai-avatar bot">H</div><div><div class="ai-bubble" style="color:var(--ink-soft);font-style:italic;">Thinking…</div></div>`;
+    convo.appendChild(typing);
+    convo.scrollTop = convo.scrollHeight;
+
+    setTimeout(() => {
+      const qLow = q.toLowerCase();
+      const match = AI_RESPONSES.find(r => r.match(qLow));
+      const answer = match ? match.answer : AI_RESPONSES[AI_RESPONSES.length - 1].answer;
+      typing.innerHTML = `<div class="ai-avatar bot">H</div><div><div class="ai-msg-meta">Co-pilot · ${now}</div><div class="ai-bubble">${answer}</div></div>`;
+      convo.scrollTop = convo.scrollHeight;
+    }, 700);
+  }
+
+  /* ---- AI input: send on Enter or click ---- */
+  const aiInput = document.querySelector('.ai-input input');
+  const aiSend = document.querySelector('.ai-send');
+  function sendAIMessage() {
+    const val = aiInput.value.trim();
+    if (!val) return;
+    aiInput.value = '';
+    askAI(val);
+  }
+  aiSend.addEventListener('click', sendAIMessage);
+  aiInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendAIMessage(); });
+
+  /* ============= AI MODEL PILLS ============= */
+  document.querySelectorAll('.ai-model').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.ai-model').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+    });
+  });
+
+  /* ============= BVI MONTH PILLS ============= */
+  // Per-month mock data: [bankedTooltip, invoicedTooltip]
+  const BVI_MONTHS = {
+    jan: ['$45,070 banked', '$45,070 invoiced'],
+    feb: ['$92,990 banked', '$92,990 invoiced'],
+    mar: ['$41,510 banked', '$41,510 invoiced'],
+    apr: ['$24,080 banked', '$24,080 invoiced'],
+    may: ['$41,092 banked', '$41,092 invoiced'],
+    jun: ['$0 banked', '$80,120 invoiced'],
+    jul: ['$2,700 est.', '$2,700 projected (MPG retainer)'],
+    aug: ['$2,700 est.', '$2,700 projected (MPG retainer)'],
+    sep: ['$2,700 est.', '$2,700 projected (MPG retainer)'],
+    oct: ['$2,700 est.', '$2,700 projected (MPG retainer)'],
+    nov: ['$2,700 est.', '$2,700 projected (MPG retainer)'],
+    dec: ['$2,700 est.', '$2,700 projected (MPG retainer · final)']
+  };
+  const bviTipEl = document.querySelector('.bvi-tooltip');
+  document.querySelectorAll('.bvi-month-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.bvi-month-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const key = pill.textContent.trim();
+      const vals = BVI_MONTHS[key];
+      if (vals && bviTipEl) {
+        bviTipEl.querySelector('.bvi-tip:not(.dark)').textContent = vals[1];
+        bviTipEl.querySelector('.bvi-tip.dark').textContent = vals[0];
+      }
+    });
+  });
+
+  /* ============= BVI SHOW MORE ============= */
+  const showMoreBtn = document.querySelector('.bvi-show-more');
+  const progressBlock = document.querySelector('.bvi-progress-block');
+  let bviExpanded = false;
+  if (showMoreBtn && progressBlock) {
+    showMoreBtn.addEventListener('click', () => {
+      bviExpanded = !bviExpanded;
+      if (bviExpanded) {
+        // reveal a secondary breakdown block
+        if (!document.getElementById('bviBreakdown')) {
+          const breakdown = document.createElement('div');
+          breakdown.id = 'bviBreakdown';
+          breakdown.style.cssText = 'margin-top:16px;padding-top:14px;border-top:1px solid rgba(42,46,58,0.08);display:grid;grid-template-columns:repeat(3,1fr);gap:14px;';
+          breakdown.innerHTML = `
+            <div style="border-left:2px solid var(--hac-red);padding-left:10px;">
+              <div style="font-size:10px;color:var(--ink-soft);font-weight:300;">ISO Consulting</div>
+              <div style="font-size:18px;font-weight:300;color:var(--ink);margin-top:2px;">$239K</div>
+              <div style="font-size:10px;color:var(--ink-mid);font-weight:300;">98% of banked YTD</div>
+            </div>
+            <div style="border-left:2px solid var(--hac-blue);padding-left:10px;">
+              <div style="font-size:10px;color:var(--ink-soft);font-weight:300;">Management Consulting</div>
+              <div style="font-size:18px;font-weight:300;color:var(--ink);margin-top:2px;">$5K</div>
+              <div style="font-size:10px;color:var(--ink-mid);font-weight:300;">2% of banked YTD · MPG only</div>
+            </div>
+            <div style="border-left:2px solid var(--hac-navy);padding-left:10px;">
+              <div style="font-size:10px;color:var(--ink-soft);font-weight:300;">Training</div>
+              <div style="font-size:18px;font-weight:300;color:var(--ink);margin-top:2px;">$0</div>
+              <div style="font-size:10px;color:var(--ink-mid);font-weight:300;">No training revenue YTD</div>
+            </div>
+          `;
+          progressBlock.parentNode.insertBefore(breakdown, progressBlock);
+        } else {
+          document.getElementById('bviBreakdown').style.display = 'grid';
+        }
+      } else {
+        const bd = document.getElementById('bviBreakdown');
+        if (bd) bd.style.display = 'none';
+      }
+      showMoreBtn.classList.toggle('expanded', bviExpanded);
+      showMoreBtn.childNodes.forEach(n => { if (n.nodeType === Node.TEXT_NODE) n.remove(); });
+      showMoreBtn.appendChild(document.createTextNode(bviExpanded ? 'Show Less' : 'Show More'));
+    });
+  }
+
+  /* ============= NAV ICONS ============= */
+  const NAV_LABELS = {
+    'Financial Cockpit': 'Financial Cockpit',
+    'History': 'Activity history — coming soon',
+    'Clients': 'Client directory — coming soon',
+    'Reports': 'Reports — coming soon',
+    'Folders': 'Document store — coming soon',
+    'Calendar': 'Calendar — coming soon'
+  };
+  document.querySelectorAll('.nav-icon').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const title = btn.getAttribute('title');
+      if (title === 'Financial Cockpit') {
+        document.querySelectorAll('.nav-icon').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        return;
+      }
+      showToast(NAV_LABELS[title] || title, 'navy');
+    });
+  });
+
+  /* ============= ICON BUTTONS (Notifications / Settings) ============= */
+  const NOTIF_ITEMS = [
+    '$80K June AR outstanding · all current (0-30 days)',
+    'King Abdulaziz Library & Shaheen moved to dormant · 120d+ no response',
+    'Atyaf for Support Services dormant 380 days — review?'
+  ];
+  let notifOpen = false;
+  document.querySelector('[title="Notifications"]').addEventListener('click', function () {
+    notifOpen = !notifOpen;
+    if (notifOpen) {
+      showToast(NOTIF_ITEMS[0], 'red');
+      setTimeout(() => showToast(NOTIF_ITEMS[1], 'navy'), 200);
+      setTimeout(() => showToast(NOTIF_ITEMS[2], 'navy'), 400);
+    }
+  });
+  document.querySelector('[title="Settings"]').addEventListener('click', () => {
+    showToast('Settings — coming in next build', 'navy');
+  });
+
+  /* ============= HERO REFRESH ============= */
+  const heroRefresh = document.querySelector('.hero-refresh');
+  const heroCenterValue = document.querySelector('.hero-center-value');
+  let refreshing = false;
+  heroRefresh.addEventListener('click', () => {
+    if (refreshing) return;
+    refreshing = true;
+    heroRefresh.style.transform = 'rotate(360deg)';
+    heroRefresh.style.transition = 'transform 0.6s ease';
+    const originalText = heroCenterValue.innerHTML;
+    heroCenterValue.innerHTML = '<span style="font-size:13px;color:var(--ink-soft);font-style:italic;">Syncing…</span>';
+    setTimeout(() => {
+      heroCenterValue.innerHTML = originalText;
+      heroRefresh.style.transform = '';
+      heroRefresh.style.transition = '';
+      refreshing = false;
+      showToast('Pipeline synced · last updated just now', 'red');
+    }, 1200);
+  });
+
+  /* ============= CARD LINK ARROWS ============= */
+  // Map each card's title keyword to a stage key or action
+  document.querySelectorAll('.card-link').forEach(link => {
+    link.addEventListener('click', e => {
+      e.stopPropagation();
+      const card = link.closest('.card, .ai-panel');
+      if (!card) return;
+      const titleEl = card.querySelector('.card-title, .ai-title');
+      const titleText = titleEl ? titleEl.textContent.trim().toLowerCase() : '';
+      if (titleText.includes('banked')) { openInsight('contracted'); }
+      else if (titleText.includes('invoiced')) { openInsight('existing'); }
+      else if (titleText.includes('contracted')) { openInsight('contracted'); }
+      else if (titleText.includes('revenue')) { openInsight('proposal'); }
+      else { showToast('Detail view — coming soon', 'navy'); }
+    });
+  });
+
+  /* ============= TOAST UTILITY ============= */
+  function showToast(msg, color = 'navy') {
+    const colors = {
+      red: { bg: 'var(--hac-red)', text: '#fff' },
+      navy: { bg: 'var(--hac-navy)', text: '#fff' }
+    };
+    const c = colors[color] || colors.navy;
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+      position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(8px);
+      background:${c.bg}; color:${c.text};
+      padding:10px 20px; border-radius:999px;
+      font-size:12px; font-weight:500; font-family:var(--body);
+      box-shadow:0 8px 24px rgba(0,0,0,0.18);
+      z-index:9999; white-space:nowrap;
+      opacity:0; transition:all 0.22s ease;
+      pointer-events:none;
+    `;
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+    });
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(-50%) translateY(8px)';
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+
+  /* ============= BVI SHOW MORE CSS FIX ============= */
+  // The ::before pseudo uses content: '+' — override for expanded state
+  const bviStyle = document.createElement('style');
+  bviStyle.textContent = `.bvi-show-more.expanded::before { content: '−'; }`;
+  document.head.appendChild(bviStyle);
+</script>
+</body>
+</html>
